@@ -820,7 +820,7 @@ function shErr() {
   if (HAS_SERVER) h += '<button class="prim" data-act="syncTap" style="height:46px;font-size:16px;margin-bottom:12px">立即同步</button>';
   if (!IS_GAS) h += '<div class="lab" style="margin-bottom:6px">連線設定（只存在這台手機）</div>' +
     '<label class="srch" style="margin-bottom:8px"><input id="apiUrl" placeholder="Apps Script 網址（…/exec）" value="' + esc(API.url || '') + '" autocomplete="off"></label>' +
-    '<label class="srch" style="margin-bottom:8px"><input id="apiKey" type="password" placeholder="密碼（Code.gs 裡的 APP_KEY）" value="' + esc(API.key || '') + '" autocomplete="off"></label>' +
+    '<label class="srch" style="margin-bottom:8px"><input id="apiKey" type="text" placeholder="密碼（Code.gs 裡的 APP_KEY）" value="' + esc(API.key || '') + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>' +
     '<button class="prim" data-act="apiSave" style="height:46px;font-size:16px;margin-bottom:12px">儲存並連線</button>';
   if (errs.length) h += '<div class="lab" style="margin-bottom:6px">最近的問題紀錄（只存在這台手機）</div><div class="errlog">' + errs.map(function (e) { return '<div><b>' + esc(e.t) + '</b>（' + esc(e.v || '') + '）' + esc(e.m) + '</div>'; }).join('') + '</div><button class="ghost" data-act="clearErr" style="width:100%">清除問題紀錄</button>';
   else h += '<div class="hint">最近沒有出錯紀錄。</div>';
