@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="themeColor" content="#ffffff">
+<title>重訓紀錄</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<script>window.GYM_API_URL = window.GYM_API_URL || '';</script>
+<script src="config.js" onerror="void 0"></script>
+<script>try { if (localStorage.getItem('gl_dark') === '1') document.documentElement.className = 'dark'; } catch (e) {}</script>
+<style>
+/* 12/6 白底新外觀：淡藍灰結構 × 電光藍 × 亮黃第二色；html.dark＝深色模式 */
+:root { color-scheme: light; --bg:#fff; --card:#f4f6fa; --line:#e3e8f0; --dk:#e3eaf7; --db:#d0d4db; --hd:#bfc4cc; --a:#2f6bff; --aS:rgba(47,107,255,.25); --y:#ffd60a; --yk:#14213d; --ink:#14213d; --mu:#5b6b88; --dg:#e5484d; --ok:#2fbf71; --nav:#14213d; --navIn:#8d9bb8; --b1:#9db8ff; --b2:#5f8dff; --b3:#2f6bff; --sh:rgba(20,33,61,.28); --num:'Barlow Condensed', 'Noto Sans TC', sans-serif; }
+html.dark { color-scheme: dark; --bg:#0b1020; --card:#151c2e; --line:#232c44; --dk:#1c2540; --db:#2a3552; --hd:#34405e; --a:#4d82ff; --aS:rgba(77,130,255,.3); --ink:#e8eefc; --mu:#93a1bf; --nav:#1c2540; --navIn:#7d8bab; --b1:#2c437f; --b2:#3b63c8; --b3:#5b8cff; --sh:rgba(0,0,0,.5); }
+html.fading, html.fading * { transition: background-color .4s, color .4s, border-color .4s, fill .4s !important; }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); }
+body { margin: 0; color: var(--ink); font: 16px/1.5 'Noto Sans TC', sans-serif; overflow-x: hidden; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; padding: 0; transition: transform .12s, background-color .2s, color .2s; touch-action: manipulation; }
+button:active { transform: scale(.95); }
+button:disabled { opacity: .35; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, label:focus-within { outline: 2px solid var(--a); outline-offset: 2px; }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; }
+.n { font-family: var(--num); font-style: italic; font-weight: 900; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.n small { font-weight: 700; }
+.screen { padding-bottom: 130px; }
+.screen.no-nav { padding-bottom: 40px; }
+.screen.a-fwd { animation: inR .32s cubic-bezier(.2,.8,.2,1); }
+.screen.a-back { animation: inL .32s cubic-bezier(.2,.8,.2,1); }
+.screen.a-tab { animation: inF .28s ease; }
+.screen.a-up { animation: inU .34s cubic-bezier(.2,.8,.2,1); }
+@keyframes inR { from { transform: translateX(40px); opacity: 0; } }
+@keyframes inL { from { transform: translateX(-40px); opacity: 0; } }
+@keyframes inF { from { opacity: 0; transform: scale(.985); } }
+@keyframes inU { from { transform: translateY(60px); opacity: 0; } }
+.pad { padding: 22px 20px 0; display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.sb { justify-content: space-between; }
+.wrap { flex-wrap: wrap; gap: 6px; }
+.col { display: flex; flex-direction: column; }
+.eye { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--mu); }
+.h2 { margin: 0; font-size: 30px; font-weight: 900; line-height: 1.1; }
+.h3 { margin: 0; font-size: 22px; font-weight: 900; line-height: 1.2; }
+.lab { font-size: 12px; font-weight: 700; color: var(--mu); }
+.mu { color: var(--mu); }
+.hint { font-size: 13px; color: var(--mu); }
+.chip { font-size: 13px; font-weight: 700; border-radius: 99px; padding: 7px 13px; background: var(--card); min-height: 36px; }
+.chip.on { background: var(--a); color: #fff; }
+.chip.link { color: var(--a); }
+.tag { font-size: 11px; font-weight: 700; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.pr { font-size: 11px; font-weight: 900; background: var(--y); color: var(--yk); padding: 2px 7px; border-radius: 4px; transform: skewX(-10deg); display: inline-block; white-space: nowrap; }
+.pr.dk { background: var(--yk); color: var(--y); font-size: 12px; padding: 2px 8px; }
+.tr { font-size: 11px; font-weight: 700; white-space: nowrap; }
+.tr.up { color: var(--a); } .tr.down { color: var(--dg); } .tr.same { color: var(--mu); }
+.card { background: var(--card); border-radius: 16px; }
+.dkcard { background: var(--dk); border-radius: 18px; }
+.empty { background: var(--card); border-radius: 16px; padding: 26px 18px; text-align: center; color: var(--mu); font-size: 14px; }
+.exc { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; text-align: left; width: 100%; background: var(--card); border-radius: 16px; }
+.bt { width: 44px; height: 58px; border-radius: 12px; background: var(--dk); display: flex; align-items: center; justify-content: center; flex: none; }
+.prim { height: 56px; border-radius: 16px; background: var(--a); color: #fff; font-size: 18px; font-weight: 900; width: 100%; }
+.ghost { color: var(--mu); font-size: 13px; padding: 8px; }
+.ghost.red { color: var(--dg); font-weight: 700; }
+.back { width: 40px; height: 40px; border-radius: 12px; background: var(--card); display: flex; align-items: center; justify-content: center; flex: none; }
+.outl { height: 40px; border: 1.5px solid var(--ink); border-radius: 12px; padding: 0 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex: none; }
+.thm { width: 36px; height: 36px; border-radius: 12px; background: var(--dk); display: flex; align-items: center; justify-content: center; flex: none; }
+.thm.spin svg { animation: spn .45s cubic-bezier(.3,1.4,.5,1); }
+@keyframes spn { from { transform: rotate(-120deg) scale(.4); opacity: 0; } }
+.sync { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--dk); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sync .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
+.sync.ing .dot, .sync.wait .dot { background: var(--a); animation: pl .8s infinite; }
+.sync.off .dot { background: var(--dg); }
+.sync.demo .dot { background: var(--mu); }
+@keyframes pl { 50% { opacity: .25; } }
+.srch { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 16px; padding: 0 12px; height: 46px; }
+.srch input { border: 0; background: none; font-size: 16px; color: var(--ink); flex: 1; outline: 0; height: 100%; }
+.srch input::placeholder { color: var(--mu); }
+.stats { display: flex; border-top: 3px solid var(--a); border-bottom: 1px solid var(--line); padding: 8px 0; }
+.stats > div { display: flex; flex-direction: column; flex: 1; }
+.stats .n { font-size: 38px; line-height: 1; }
+.bf { background: var(--y); color: var(--yk); font-size: 13px; font-weight: 900; padding: 8px 12px 8px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bf button { font-weight: 900; padding: 6px 8px; border-radius: 8px; }
+.bf .u { text-decoration: underline; }
+/* 建議卡 */
+.sug { padding: 10px 12px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+.sug .go { font-size: 13px; font-weight: 900; background: var(--y); color: var(--yk); padding: 6px 12px; border-radius: 99px; flex: none; min-height: 32px; }
+.sug .it { display: flex; align-items: center; gap: 10px; padding: 6px 4px 2px; border-top: 1px solid var(--db); }
+.sug .it > span { flex: 1; display: flex; flex-direction: column; font-size: 12px; color: var(--mu); }
+.sug .it b { font-size: 14px; color: var(--ink); }
+.sug .swap { font-size: 12px; font-weight: 700; color: var(--a); padding: 6px 4px; flex: none; }
+.sug .stall { font-size: 12px; display: flex; gap: 6px; align-items: flex-start; padding: 6px 4px 0; border-top: 1px solid var(--db); }
+.sumcard { display: flex; align-items: center; border: 2px solid var(--y); border-radius: 16px; padding: 8px 14px 8px 8px; gap: 10px; text-align: left; width: 100%; }
+/* 底部選單 */
+nav.nav { position: fixed; left: max(16px, calc(50% - 224px)); right: max(16px, calc(50% - 224px)); bottom: calc(14px + env(safe-area-inset-bottom)); height: 66px; border-radius: 24px; background: var(--nav); display: flex; align-items: center; padding: 0 6px; box-shadow: 0 12px 28px var(--sh); z-index: 20; }
+nav.nav .t { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--navIn); height: 60px; justify-content: center; }
+nav.nav .t.on { color: var(--y); font-weight: 900; }
+nav.nav .t.hop svg { animation: bob .35s; }
+@keyframes bob { 40% { transform: translateY(-4px) scale(1.12); } }
+nav.nav .plus { width: 66px; height: 66px; margin-top: -30px; border: 5px solid var(--bg); border-radius: 50%; background: var(--a); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 8px 18px var(--aS); }
+/* 底部面板（sheet） */
+.dim { position: fixed; inset: 0; background: rgba(10,16,32,.38); z-index: 39; animation: inF .2s; }
+.sheet { position: fixed; left: 50%; transform: translateX(-50%); width: min(100%, 480px); bottom: 0; background: var(--bg); border-radius: 28px 28px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.18); padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); z-index: 40; max-height: 82vh; overflow-y: auto; }
+.sheet.in { animation: shU .3s cubic-bezier(.2,.8,.2,1); }
+@keyframes shU { from { transform: translate(-50%, 60px); opacity: 0; } }
+.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 10px; }
+.sheet.low { z-index: 15; box-shadow: 0 -8px 30px rgba(0,0,0,.12); }
+#toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -16px); background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 99px; z-index: 60; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 10px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .25s; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#toast.pr { background: var(--y); color: var(--yk); }
+#toast button { color: var(--y); font-weight: 900; padding: 4px 2px; }
+#toast.pr button { color: var(--a); }
+/* 記錄每一組 */
+.sets { display: flex; flex-direction: column; gap: 8px; }
+.setw { position: relative; border-radius: 14px; overflow: hidden; touch-action: pan-y; }
+.setw .bgL, .setw .bgR { position: absolute; top: 0; bottom: 0; width: 50%; display: flex; align-items: center; font-size: 13px; font-weight: 900; color: #fff; padding: 0 18px; }
+.setw .bgL { left: 0; background: var(--a); }
+.setw .bgR { right: 0; background: var(--dg); justify-content: flex-end; }
+.set { position: relative; display: flex; align-items: center; gap: 12px; padding: 6px 14px; background: var(--card); border-radius: 14px; transition: transform .25s; width: 100%; text-align: left; min-height: 52px; }
+.set.prset { background: var(--y); color: var(--yk); }
+.set.ed { box-shadow: inset 0 0 0 2px var(--a); }
+.set.new { animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pop { 0% { transform: scale(.8); opacity: 0; } }
+.cf { position: fixed; width: 7px; height: 11px; border-radius: 2px; z-index: 70; pointer-events: none; animation: cf 1.1s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes cf { to { transform: translate(var(--x), var(--yy)) rotate(var(--r)); opacity: 0; } }
+.panel { position: fixed; left: 50%; transform: translateX(-50%); width: min(100%, 480px); bottom: 0; background: var(--bg); border-top: 3px solid var(--a); padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; z-index: 10; box-shadow: 0 -8px 24px rgba(20,33,61,.08); }
+.fill { border: 1.5px solid var(--ink); border-radius: 99px; font-size: 12px; font-weight: 700; padding: 5px 10px; display: flex; gap: 4px; align-items: center; }
+.seg { display: flex; background: var(--dk); border-radius: 10px; padding: 3px; position: relative; flex: none; }
+.seg button { position: relative; z-index: 1; font-weight: 700; padding: 6px 12px; border-radius: 8px; color: var(--mu); min-width: 44px; min-height: 34px; }
+.seg button.on { color: #fff; }
+.seg .knob { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: var(--a); border-radius: 8px; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+.seg.bg { background: var(--bg); }
+.stw { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.stp { display: flex; align-items: center; justify-content: space-between; background: var(--card); border-radius: 14px; height: 60px; padding: 0 4px; gap: 2px; }
+.stp button { width: 42px; height: 46px; border-radius: 12px; background: var(--bg); font-size: 22px; font-weight: 700; flex: none; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none; }
+.stp button.hold { background: var(--a); color: #fff; box-shadow: 0 0 0 6px var(--aS); }
+.stp input { width: 100%; border: 0; background: none; text-align: center; font-size: 32px; color: var(--ink); outline: 0; padding: 0; font-family: var(--num); font-style: italic; font-weight: 900; }
+.stw .h { font-size: 11px; color: var(--mu); min-height: 16px; }
+/* 歷史 */
+.wk { display: flex; gap: 4px; }
+.wk button { flex: 1; border-radius: 12px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--card); min-height: 64px; }
+.wk button.td { background: var(--ink); color: var(--bg); }
+.wk .pt { font-size: 10px; font-weight: 900; background: var(--a); color: #fff; border-radius: 4px; padding: 0 4px; }
+.bm polygon { transition: fill .3s; }
+.bm.tap polygon { cursor: pointer; }
+.legend i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+/* 換算 */
+.kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kp button { height: 56px; border-radius: 14px; background: var(--card); font-size: 24px; }
+.kp button.add { background: var(--a); color: #fff; font-size: 16px; font-weight: 900; }
+.kp button.fn { font-size: 16px; }
+/* 進步 */
+.cmb { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--card); width: 100%; text-align: left; min-height: 48px; }
+.cmb.on { box-shadow: inset 0 0 0 2px var(--a); }
+/* 有氧 */
+.ctag { font-size: 11px; font-weight: 700; background: var(--a); color: #fff; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.cin { height: 52px; border-radius: 14px; border: 0; background: var(--card); font-size: 16px; padding: 0 14px; color: var(--ink); width: 100%; }
+.cin::placeholder { color: var(--mu); }
+.stats .cxs { padding-left: 10px; border-left: 1px solid var(--line); }
+.stats .cxs .lab, .stats .cxs .n { color: var(--a); }
+.lnk { color: var(--a); font-weight: 700; font-size: 11px; text-decoration: underline; padding: 0; }
+.ln { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 1s .1s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+/* 清單、器材 */
+.list { background: var(--card); border-radius: 16px; overflow: hidden; }
+.list > button, .list > div { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; min-height: 48px; gap: 8px; }
+.list > :last-child { border-bottom: 0; }
+.list button.on { color: var(--a); font-weight: 900; }
+.list .note { font-size: 12px; color: var(--mu); font-weight: 400; }
+.eqg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.eqg button { background: var(--card); border-radius: 12px; padding: 12px 6px; font-size: 13px; font-weight: 700; min-height: 48px; line-height: 1.3; }
+.eqg button.on { background: var(--a); color: #fff; }
+.addbox { display: flex; gap: 8px; }
+.addbox input, .addbox select { flex: 1; height: 46px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font-size: 16px; padding: 0 12px; }
+.addbox select { flex: none; width: 88px; }
+.addbox button { height: 46px; padding: 0 16px; border-radius: 12px; background: var(--a); color: #fff; font-weight: 900; flex: none; }
+.datein { position: relative; overflow: hidden; }
+.datein input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.errlog { font-size: 12px; color: var(--mu); display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; }
+.errlog div { background: var(--card); border-radius: 10px; padding: 8px 10px; word-break: break-all; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ===== 器材 icon（雙色調）===== */
+var EQUIP = (function () {
+var C = function (cx, cy, r) { return 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0Z'; };
+var R = function (x, y, w, h, r) { return 'M' + (x + r) + ' ' + y + 'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + r + 'h' + (2 * r - w) + 'a' + r + ' ' + r + ' 0 0 1 ' + (-r) + ' ' + (-r) + 'v' + (2 * r - h) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + (-r) + 'Z'; };
+var I = function (n, f, l) { return { n: n, f: f, d: f + l }; };
+var K = { ink: ['#1d2230', '#b9c0d0', '#eef0f4'], gray: ['#3f4555', '#c6cbd6', '#eef0f4'], blue: ['#1f4fd1', '#a9c0f5', '#edf2fd'], red: ['#b8321f', '#f3b3a8', '#fdf0ee'], yellow: ['#8a6400', '#f2d77a', '#fdf7e3'], purple: ['#6b3fb8', '#cdb8f2', '#f4effc'], green: ['#1d7a45', '#a6dcb9', '#eaf6ef'], orange: ['#a34f00', '#f5c79a', '#fdf1e6'] };
+var G = function (name, k, items) { return { name: name, fg: K[k][0], mid: K[k][1], bg: K[k][2], items: items }; };
+return { groups: [
+G('自由重量', 'ink', [
+I('槓鈴', R(4, 6, 3, 12, 1) + R(17, 6, 3, 12, 1) + R(7.5, 8, 2, 8, 1) + R(14.5, 8, 2, 8, 1), 'M1.5 12H4M9.5 12h5M20 12h2.5'),
+I('啞鈴', R(3, 8, 4, 8, 1.5) + R(17, 8, 4, 8, 1.5) + R(7, 9.5, 2, 5, 0.8) + R(15, 9.5, 2, 5, 0.8), 'M9 12h6'),
+I('EZ 彎舉槓', R(2.5, 7, 2.5, 10, 1) + R(19, 7, 2.5, 10, 1), 'M5 12h2l1.8-2.5 2.2 5 2-5 2.2 5L17 12h2'),
+I('六角槓', R(9, 9.5, 1.6, 5, 0.8) + R(13.4, 9.5, 1.6, 5, 0.8), 'M7 6h10l5 6-5 6H7l-5-6Z'),
+I('壺鈴', C(12, 15, 6), 'M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M9.5 13.5h5'),
+I('槓片', C(12, 12, 9) + C(12, 12, 2), C(12, 12, 6))
+]),
+G('架子與訓練椅', 'gray', [
+I('深蹲架', R(2, 6.5, 3, 4, 1) + R(19, 6.5, 3, 4, 1), 'M6 3v18M18 3v18M3 21h18M5 8.5h14M6 13h2M16 13h2'),
+I('史密斯機', R(3.5, 10, 3, 5, 1) + R(17.5, 10, 3, 5, 1), 'M5 3v7M5 15v6M19 3v7M19 15v6M3 3h18M3 21h18M6.5 12.5h11M5 6h2M17 6h2'),
+I('平板臥推椅', R(3, 10, 18, 3, 1.5), 'M6 13v6M18 13v6M4 19h4M16 19h4M12 13v3'),
+I('上斜臥推椅', R(3, 13.5, 8, 2.6, 1.3) + 'M11 14l6.5-7.5 2 1.7L13 15.8Z', 'M6 16v4M11 16v4M3 20h10'),
+I('下斜臥推椅', 'M3 7.5l9 6.5v2.6L3 10.1Z' + R(12, 14, 9, 2.6, 1.3), 'M8 13v7M18 16.6V20M4 20h16M3 7.5V6'),
+I('可調式訓練椅', R(3, 13, 9, 2.6, 1.3) + 'M12 13.5l4.5-6 2 1.5-4.5 6Z', 'M6 15.6V20M3 20h10M20 13a4 4 0 0 1-1.5 4.5M17 17.5l1.5.2.3-1.6'),
+I('牧師椅', 'M5 7l12 4.5-.8 2.2L4.2 9.2Z' + R(6, 15, 6, 2.4, 1.2), 'M12 11v10M8 21h8M9 17.4V21')
+]),
+G('滑輪', 'blue', [
+I('龍門架（雙滑輪）', R(2.5, 3, 3, 18, 1) + R(18.5, 3, 3, 18, 1), 'M2 21h20M5.5 4h13M6 7l4 7M18 7l-4 7M8.5 14h3M12.5 14h3'),
+I('滑輪下拉機', R(16, 3, 4, 13, 1) + R(6, 15, 7, 2.4, 1.2), 'M7 3h9M10 3v6M5 9h10M9 17.4V21M6 21h8M16 6.5h4M16 10h4M16 13h4'),
+I('坐姿低拉機', R(17, 9, 4, 11, 1) + R(3, 15, 9, 2.4, 1.2), 'M7 17.4V21M2 21h20M17 12.5h4M17 16h4M17 12h-5M12 10v4'),
+I('單滑輪站', R(4, 3, 4, 18, 1), 'M8 6h5M13 6v9M10.5 15h5M3 21h10M4 8h4M4 12h4M4 16h4')
+]),
+G('胸', 'red', [
+I('坐姿胸推機', R(3, 4, 3, 13, 1.5) + R(6, 15, 5, 2.4, 1.2) + R(18, 4, 3, 10, 1), 'M8 17.4V21M3 21h9M6 9h10M6 12.5h10M16 9v3.5M18 7h3M18 10.5h3'),
+I('上斜胸推機', 'M3 17l4-12 2.6.8-4 12Z' + R(18, 3, 3, 10, 1), 'M3 20h8M6 17.5V20M8 12l8-3.5M7.5 15l8.5-3.5M18 6h3M18 9.5h3'),
+I('蝴蝶機（夾胸）', R(10.5, 4, 3, 13, 1.5), 'M3 7a9 9 0 0 0 6.5 7.5M21 7a9 9 0 0 1-6.5 7.5M3 5v4M21 5v4M8 21h8M12 17v4'),
+I('雙槓撐體', R(2, 8.5, 8, 3, 1.5) + R(14, 8.5, 8, 3, 1.5), 'M4 11.5V21M8 11.5V21M16 11.5V21M20 11.5V21M2 21h8M14 21h8')
+]),
+G('背', 'blue', [
+I('高位下拉機（單滑輪）', R(9, 14, 6, 2.4, 1.2) + R(18, 7, 3, 10, 1), 'M3 4h18M12 4v3M5 7h12M5 7v2M12 16.4V21M8 21h8M8 11h8M18 10h3M18 13.5h3'),
+I('高位下拉機（雙滑輪）', R(9, 14, 6, 2.4, 1.2) + R(18, 7, 3, 10, 1), 'M3 4h18M6 4v5M15 4v5M4.5 9h3M13.5 9h3M12 16.4V21M8 21h8M8 11h8M18 10h3M18 13.5h3'),
+I('坐姿划船機', R(19, 4, 3, 16, 1) + R(5, 15, 8, 2.4, 1.2) + R(14, 7, 3, 8, 1.5), 'M9 17.4V21M3 21h19M14 11H6M6 9v4'),
+I('T 槓划船', C(17, 8, 3.5), 'M3 20l14-12M3 20h6M11 13l3 3' + C(17, 8, 1)),
+I('引體向上架', R(3, 3, 18, 2.5, 1.2), 'M4 5.5V21M20 5.5V21M2 21h4M18 21h4M9 5.5v3M15 5.5v3M7 8.5h4M13 8.5h4'),
+I('輔助引體向上機', R(8, 14, 8, 2.6, 1.3) + R(3, 3, 18, 2.5, 1.2), 'M5 5.5V21M19 5.5V21M3 21h4M17 21h4M12 16.6V21M12 11V7M10 9l2-2 2 2'),
+I('反向飛鳥機', R(10.5, 4, 3, 13, 1.5), 'M3 15a9 9 0 0 1 6.5-7.5M21 15a9 9 0 0 0-6.5-7.5M3 13v4M21 13v4M8 21h8M12 17v4')
+]),
+G('肩', 'yellow', [
+I('坐姿肩推機', R(4, 6, 3, 11, 1.5) + R(7, 15, 5, 2.4, 1.2), 'M9 17.4V21M4 21h9M14 14V7M20 14V7M14 7h6M15.5 4.5L17 3l1.5 1.5'),
+I('側平舉機', R(9.5, 6, 5, 10, 2.5) + C(12, 3.5, 1.8), 'M9.5 9L4 6.5M14.5 9L20 6.5M3 4.5l1 2-2 .6M21 4.5l-1 2 2 .6M12 16v5M8 21h8')
+]),
+G('手臂', 'purple', [
+I('二頭彎舉機', 'M4 10l10 3.5-.8 2.3L3.2 12.3Z' + R(5, 17, 6, 2.4, 1.2), 'M14 13.5l3-7M15 5.5l4 1.5M8 15.5V17M8 19.4V21M5 21h7'),
+I('三頭伸展機', R(4, 4, 3, 13, 1.5) + R(7, 15, 5, 2.4, 1.2), 'M9 17.4V21M4 21h9M7 9h6l4 6M17 15l2 2M20 8v5M18.5 11.5L20 13l1.5-1.5')
+]),
+G('腿與臀', 'green', [
+I('腿推機', 'M15 3.5l5 5-2 2-5-5Z' + 'M3 15l6-2 1 2.5-6 2Z', 'M2 21h20M4.5 17.3V21M10 15.5V21M10 13.5l5-5.5M11.5 7l6 6'),
+I('哈克深蹲機', R(4, 8, 7, 2.6, 1.3) + R(14, 18.5, 7, 2.5, 1), 'M6 3l6 15.5M10 3l6 15.5M3 21h19'),
+I('腿伸展機', R(3, 4, 3, 12, 1.5) + R(6, 14, 6, 2.5, 1.2) + C(18, 12.5, 1.8), 'M12 15.2l4.3-1.9M8 16.5V21M3 21h10M18 14.3l1.5 2.5'),
+I('坐姿腿彎舉機', R(3, 4, 3, 12, 1.5) + R(6, 14, 6, 2.5, 1.2) + C(11, 20, 1.6), 'M12 15.2l-.6 3.2M14 11h4M18 9l2 2-2 2M8 16.5V21M3 21h6'),
+I('俯臥腿彎舉機', R(2, 12, 13, 2.6, 1.3) + C(18, 7, 1.8), 'M4 14.6V20M13 14.6V20M2 20h14M15 13l2-4.5M19.5 5l1.5-1'),
+I('大腿內收機', R(7, 4, 2.6, 16, 1.3) + R(14.4, 4, 2.6, 16, 1.3), 'M2 12h3M3.5 10l2 2-2 2M22 12h-3M20.5 10l-2 2 2 2'),
+I('大腿外展機', R(9, 4, 2.4, 16, 1.2) + R(12.6, 4, 2.4, 16, 1.2), 'M7 12H2M4 10l-2 2 2 2M17 12h5M20 10l2 2-2 2'),
+I('臀推機', R(2, 10, 6, 2.6, 1.3) + 'M9 12c3-5 7-5 10 0Z', 'M4 12.6V20M19 12v8M8 20h13M2 20h4'),
+I('臀部後踢機', R(3, 9, 9, 2.6, 1.3) + C(19, 5.5, 1.8), 'M12 11l5.5-4.5M7 11.6V21M3 21h9M20.5 3.5l1.5-1'),
+I('站姿提踵機', R(5, 3.5, 14, 2.8, 1.4) + R(6, 18, 12, 2.5, 1), 'M8 6.3V12M16 6.3V12M12 8.5v6M10 11l2-2.5 2 2.5M3 21h18'),
+I('坐姿提踵機', R(2, 11, 9, 2.5, 1.2) + R(11, 8, 7, 2.5, 1.2) + R(13, 18.5, 7, 2.5, 1), 'M5 13.5V21M14.5 10.5v8M2 21h6M20 9V5M18.5 6.5L20 5l1.5 1.5')
+]),
+G('核心', 'orange', [
+I('捲腹機', R(4, 17, 10, 2.5, 1.2) + 'M6 17c0-6 3-10 9-11l.5 2.5c-4.5 1-7 4-7 8.5Z', 'M9 19.5V21M3 21h12M17 6.5l2.5 1.5-1.5 2.4'),
+I('轉體機', R(9, 13, 6, 2.4, 1.2) + R(10.5, 6, 3, 7, 1.5), 'M4 11a8 8 0 0 1 4-6M20 11a8 8 0 0 0-4-6M3 7.5l1 3.5 3-1.5M21 7.5l-1 3.5-3-1.5M12 15.4V21M8 21h8'),
+I('背部伸展椅（羅馬椅）', 'M12 5l6 2-1 2.4-6-2Z' + 'M6 17l3 1-1 2.4-3-1Z', 'M4 21L14 7.2M14 7.2L20 21M2 21h5M18 21h4'),
+I('懸垂舉腿架', R(3, 8, 6, 2.5, 1.2) + R(15, 8, 6, 2.5, 1.2) + R(10.5, 6, 3, 9, 1.5), 'M6 3v18M18 3v18M3 21h6M15 21h6M6 5h4M18 5h-4'),
+I('腹肌輪', C(12, 14, 5.5) + C(12, 14, 1.5), C(12, 14, 3) + 'M2 14h4.5M17.5 14H22')
+]),
+G('其他', 'gray', [
+I('徒手（自身體重）', C(12, 4, 2.2) + 'M9.5 7.5h5l-.5 7h-4Z', 'M9.5 8L5 11M14.5 8l4.5 3M10.5 14.5L9 21M13.5 14.5L15 21'),
+I('TRX 懸吊帶', R(9.5, 2, 5, 2.5, 1.2) + R(5, 17, 5, 2.5, 1.2) + R(14, 17, 5, 2.5, 1.2), 'M12 4.5V7M12 7l-4.5 10M12 7l4.5 10'),
+I('彈力帶', 'M3 9c4-4 14-4 18 0v1.8c-4-4-14-4-18 0Z' + 'M3 15c4 4 14 4 18 0v-1.8c-4 4-14 4-18 0Z', 'M3 9v6M21 9v6'),
+I('藥球', C(12, 12, 9), 'M3.5 9h17M3.5 15h17M12 3c3.5 3 3.5 15 0 18')
+])
+
+] };
+})().groups;
+/* ⑥ 補常見器材（icon 沿用相近器材） */
+[['胸', '下斜胸推機', '上斜胸推機'], ['胸', '槓片式胸推機', '坐姿胸推機'], ['背', '槓片式划船機', '坐姿划船機'], ['背', '槓片式高位下拉機', '高位下拉機（單滑輪）'], ['背', '仰臥拉舉機', '高位下拉機（單滑輪）'],
+ ['肩', '槓片式肩推機', '坐姿肩推機'], ['手臂', '坐姿撐體機', '雙槓撐體'], ['腿與臀', '45 度腿推機', '腿推機'], ['腿與臀', '鐘擺深蹲機', '哈克深蹲機'], ['腿與臀', '站姿腿彎舉機', '坐姿腿彎舉機'], ['核心', '仰臥起坐板', '捲腹機']
+].forEach(function (x) {
+  var src = null; EQUIP.forEach(function (g) { g.items.forEach(function (it) { if (it.n === x[2]) src = it; }); });
+  EQUIP.forEach(function (g) { if (g.name === x[0] && src && !g.items.some(function (it) { return it.n === x[1]; })) g.items.push({ n: x[1], f: src.f, d: src.d }); });
+});
+/* ⑦ 滑輪類器材要再選把手；把手存在器材名稱後面：「龍門架（雙滑輪）· 繩索」，舊資料沒有把手＝不指定 */
+var HANDLE_EQ = ['龍門架（雙滑輪）', '滑輪下拉機', '坐姿低拉機', '單滑輪站', '高位下拉機（單滑輪）', '高位下拉機（雙滑輪）'];
+/* 12/4 高位下拉機分單滑輪／雙滑輪；舊名稱自動換成新名稱（舊「高位下拉機」算單滑輪） */
+var EQ_ALIAS = { '高位下拉機': '高位下拉機（單滑輪）' };
+var HANDLES = ['繩索', '直桿', 'V 型把', '單手把', '寬握桿', '曲桿', '腳踝綁帶'];
+var HSEP = ' · ';
+function normEq(n) { var p = String(n == null ? '' : n).split(/\s*·\s*/); p[0] = EQ_ALIAS[p[0]] || p[0]; return p.join(HSEP); }
+function normSets(arr) { (arr || []).forEach(function (s) { if (s && s.equipment != null) s.equipment = normEq(s.equipment); }); return arr; }
+function baseEq(n) { return normEq(n).split(HSEP)[0]; }
+function handleOf(n) { var p = normEq(n).split(HSEP); return p.length > 1 && HANDLE_EQ.indexOf(p[0]) >= 0 ? p.slice(1).join(HSEP) : ''; }
+function fullEq(eq, h) { return h ? eq + HSEP + h : eq; }
+var EQMAP = {};
+EQUIP.forEach(function (g) { g.items.forEach(function (it) { EQMAP[it.n] = { f: it.f, d: it.d, fg: g.fg, mid: g.mid, bg: g.bg, group: g.name }; }); });
+
+/* ===== 動作與部位 ===== */
+var PARTS = ['胸', '背', '腿', '肩', '手臂', '核心', '其他'];
+var PART_COLOR = {
+  '胸': ['#b8321f', '#f3b3a8', '#fbe3e0'], '背': ['#1f4fd1', '#a9c0f5', '#e3eafc'], '腿': ['#1d7a45', '#a6dcb9', '#dcf1e4'],
+  '肩': ['#8a6400', '#f2d77a', '#fbf0cc'], '手臂': ['#6b3fb8', '#cdb8f2', '#ece4fa'], '核心': ['#a34f00', '#f5c79a', '#fde8d4'], '其他': ['#3f4555', '#c6cbd6', '#e6e8ee']
+};
+var BUILTIN_EX = {
+  '胸': ['臥推', '上斜臥推', '下斜臥推', '胸推', '夾胸（飛鳥）', '雙槓撐體', '伏地挺身'],
+  '背': ['滑輪下拉', '划船', '單手划船', '引體向上', '硬舉', '直臂下拉', '反向飛鳥'],
+  '腿': ['深蹲', '腿推', '腿伸展', '腿彎舉', '羅馬尼亞硬舉', '弓箭步', '保加利亞分腿蹲', '臀推', '提踵', '大腿內收', '大腿外展', '臀部後踢'],
+  '肩': ['肩推', '側平舉', '前平舉', '臉拉', '聳肩'],
+  '手臂': ['二頭彎舉', '錘式彎舉', '三頭下壓', '三頭伸展', '窄握臥推'],
+  '核心': ['捲腹', '懸垂舉腿', '轉體', '背部伸展', '腹肌輪', '棒式'],
+  '其他': []
+};
+var SUGGEST_EQ = ['槓鈴', '啞鈴', '史密斯機', '龍門架（雙滑輪）'];
+/* 有氧項目（12/7）：選項目就好，不用選器材 */
+var CARDIO = ['跑步機', '飛輪（直立式）', '飛輪（躺式）', '滑步機（橢圓機）', '划船機', '樓梯機', '風扇車', '手搖車', '跳繩', '戶外跑步／走路'];
+
+/* ===== 儲存 ===== */
+function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+/* 12/21 兩種模式：IS_GAS＝舊網頁（Apps Script 內）；否則＝app（GitHub Pages / APK），用 fetch 連 Apps Script 的 doPost */
+var IS_GAS = !!(typeof google !== 'undefined' && google.script && google.script.run);
+var API = IS_GAS ? null : load('gl_api', { url: (window.GYM_API_URL || ''), key: '' });
+if (API && !API.url && window.GYM_API_URL) API.url = window.GYM_API_URL;
+var HAS_SERVER = IS_GAS || !!(API && API.url && API.key);
+function callSync(ops, ok, fail) {
+  if (IS_GAS) { google.script.run.withSuccessHandler(ok).withFailureHandler(fail).sync(ops); return; }
+  fetch(API.url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: API.key, ops: ops }) })
+    .then(function (r) { return r.text(); })
+    .then(function (t) {
+      var d; try { d = JSON.parse(t); } catch (e) { throw new Error('試算表回應不是資料（網址錯誤或部署存取權不是「所有人」）'); }
+      if (d.error === 'badkey') { S.badKey = true; throw new Error('密碼不對，請到同步狀態重新輸入'); }
+      if (d.error) throw new Error(d.error);
+      S.badKey = false; ok(d.data);
+    })
+    .catch(function (e) { fail(e); });
+}
+var S = {
+  sets: normSets(load('gl_sets', [])), outbox: load('gl_outbox', []), custom: load('gl_custom', []), cardio: load('gl_cardio', []), clog: null,
+  view: 'today', pick: { ex: null, part: null, eq: null, handle: '', tab: '常用', q: '', adding: false }, sugSkip: 0,
+  log: null, eqq: '', confirmId: null, prog: { key: null, mode: 'max', unit: 'kg', more: false, part: '常用', q: '', kind: 'w', citem: null, cm: 'inc' }, histWeek: 0, justSaved: null,
+  syncState: HAS_SERVER ? 'ok' : 'demo', syncing: false,
+  date: null, sheet: null, histSel: null, dark: document.documentElement.classList.contains('dark'),
+  calc: { unit: load('gl_calcunit', 'lb'), input: '', sum: false, items: [] }
+};
+function persist() { save('gl_sets', S.sets); save('gl_outbox', S.outbox); save('gl_custom', S.custom); save('gl_cardio', S.cardio); }
+
+/* ===== 工具 ===== */
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function today() { return ymd(new Date()); }
+function workDate() { return S.date || today(); }
+function isBackfill() { return !!S.date && S.date !== today(); }
+function shiftDate(s, n) { var p = s.split('-'); var d = new Date(+p[0], p[1] - 1, +p[2]); d.setDate(d.getDate() + n); return ymd(d); }
+function md(s) { var p = s.split('-'); return Number(p[1]) + '/' + Number(p[2]); }
+var WD = ['日', '一', '二', '三', '四', '五', '六'];
+function wd(s) { var p = s.split('-'); return WD[new Date(+p[0], p[1] - 1, +p[2]).getDay()]; }
+function daysAgo(s) { var p = s.split('-'); var a = new Date(+p[0], p[1] - 1, +p[2]); var t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((t - a) / 864e5); }
+function kg(s) { return s.unit === 'lb' ? s.weight * 0.45359237 : s.weight; }
+function toUnit(v, u) { return u === 'lb' ? v / 0.45359237 : v; }
+function fmt(n) { var r = Math.round(n * 10) / 10; return (r % 1 === 0 ? r.toFixed(0) : r.toFixed(1)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function keyOf(ex, eq) { return ex + '｜' + eq; }
+function toast(t, pr, undo) {
+  var el = document.getElementById('toast'); el.innerHTML = esc(t) + (undo ? '<button type="button" id="undoBtn">復原</button>' : ''); el.classList.toggle('pr', !!pr); el.classList.add('show');
+  if (undo) document.getElementById('undoBtn').onclick = function () { el.classList.remove('show'); undo(); };
+  clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, undo ? 4000 : 2000);
+}
+function partOf(ex) {
+  for (var p in BUILTIN_EX) if (BUILTIN_EX[p].indexOf(ex) >= 0) return p;
+  var c = S.custom.filter(function (x) { return x.type === '動作' && x.name === ex; })[0];
+  return c ? (c.part || '其他') : '其他';
+}
+
+
+/* ===== 資料查詢 ===== */
+function setsOf(ex, eq) { return S.sets.filter(function (s) { return s.exercise === ex && s.equipment === eq; }); }
+function sessions(ex, eq) {
+  var by = {};
+  setsOf(ex, eq).forEach(function (s) { (by[s.date] = by[s.date] || []).push(s); });
+  return Object.keys(by).sort().map(function (d) { return { date: d, sets: by[d].sort(function (a, b) { return a.setNo - b.setNo; }) }; });
+}
+function lastBefore(ex, eq, date) { var ss = sessions(ex, eq).filter(function (x) { return x.date < date; }); return ss.length ? ss[ss.length - 1] : null; }
+function maxSet(list) { var m = null; list.forEach(function (s) { if (!m || kg(s) > kg(m)) m = s; }); return m; }
+function lastUsedEx(ex) { var d = ''; S.sets.forEach(function (s) { if (s.exercise === ex && s.date > d) d = s.date; }); return d; }
+function allExercises() {
+  var out = [];
+  PARTS.forEach(function (p) { (BUILTIN_EX[p] || []).forEach(function (n) { out.push({ name: n, part: p }); }); });
+  S.custom.forEach(function (c) { if (c.type === '動作' && !out.some(function (o) { return o.name === c.name; })) out.push({ name: c.name, part: c.part || '其他' }); });
+  return out;
+}
+function customEquip() { return S.custom.filter(function (c) { return c.type === '器材' && !EQ_ALIAS[c.name]; }).map(function (c) { return c.name; }); }
+
+/* ===== 肌肉圖（資料：react-body-highlighter，MIT 授權）===== */
+var BODY = {"f":[["CHEST",["51.83 41.63 51.02 55.10 57.95 57.95 67.75 55.51 70.61 47.34 62.04 41.63 ","29.79 46.53 31.42 55.51 40.81 57.95 48.16 55.10 47.75 42.04 37.55 42.04"]],["OBLIQUES",["68.57 63.26 67.34 57.14 58.77 59.59 60 64.08 60.40 83.26 65.71 78.77 66.53 69.79","33.87 78.36 33.06 71.83 31.02 63.26 32.24 57.14 40.81 59.18 39.18 63.26 39.18 83.67"]],["ABS",["56.32 59.18 57.95 64.08 58.36 77.95 58.36 92.65 56.32 98.36 55.10 104.08 51.42 107.75 51.02 84.48 50.61 67.34 51.02 57.14","43.67 58.77 48.57 57.14 48.97 67.34 48.57 84.48 48.16 107.34 44.48 103.67 40.81 91.42 40.81 78.36 41.22 64.48"]],["BICEPS",["16.73 68.16 17.95 71.42 22.85 66.12 28.97 53.87 27.75 49.38 20.40 55.91","71.42 49.38 70.20 54.69 76.32 66.12 81.63 71.83 82.85 68.97 78.77 55.51"]],["TRICEPS",["69.38 55.51 69.38 61.63 75.91 72.65 77.55 70.20 75.51 67.34","22.44 69.38 29.79 55.51 29.79 60.81 22.85 73.06"]],["NECK",["55.51 23.67 50.61 33.46 50.61 39.18 61.63 40 70.61 44.89 69.38 36.73 63.26 35.10 58.36 30.61","28.97 44.89 30.20 37.14 36.32 35.10 41.22 30.20 44.48 24.48 48.97 33.87 48.57 39.18 37.95 39.59"]],["FRONT_DELTOIDS",["78.36 53.06 79.59 47.75 79.18 41.22 75.91 37.95 71.02 36.32 72.24 42.85 71.42 47.34","28.16 47.34 21.22 53.06 20 47.75 20.40 40.81 24.48 37.14 28.57 37.14 26.93 43.26"]],["HEAD",["42.44 2.85 40 11.83 42.04 19.59 46.12 23.26 49.79 25.30 54.69 22.44 57.55 19.18 59.18 10.20 57.14 2.44 49.79 0"]],["ABDUCTORS",["52.65 110.20 54.28 124.89 60 110.20 62.04 100 64.89 94.28 60 92.65 56.73 104.48","47.75 110.61 44.89 125.30 42.04 115.91 40.40 113.06 39.59 107.34 37.95 102.44 34.69 93.87 39.59 92.24 41.63 99.18 43.67 105.30"]],["QUADRICEPS",["34.69 98.77 37.14 108.16 37.14 127.75 34.28 137.14 31.02 132.65 29.38 120 28.16 111.42 29.38 100.81 32.24 94.69","63.26 105.71 64.48 100 66.93 94.69 70.20 101.22 71.02 111.83 68.16 133.06 65.30 137.55 62.44 128.57 62.04 111.42","38.77 129.38 38.36 112.24 41.22 118.36 44.48 129.38 42.85 135.10 40 146.12 36.32 146.53 35.51 140","59.59 145.71 55.51 128.97 60.81 113.87 61.22 130.20 64.08 139.59 62.85 146.53","32.65 138.36 26.53 145.71 25.71 136.73 25.71 127.34 26.93 114.28 29.38 133.46","71.83 113.06 73.87 124.08 73.87 140.40 72.65 145.71 66.53 138.36 70.20 133.46"]],["KNEES",["33.87 140 34.69 143.26 35.51 147.34 36.32 151.02 35.10 156.73 29.79 156.73 27.34 152.65 27.34 147.34 30.20 144.08","65.71 140 72.24 147.75 72.24 152.24 69.79 157.14 64.89 156.73 62.85 151.02"]],["CALVES",["71.42 160.40 73.46 153.46 76.73 161.22 79.59 167.75 78.36 187.75 79.59 195.51 74.69 195.51","24.89 194.69 27.75 164.89 28.16 160.40 26.12 154.28 24.89 157.55 22.44 161.63 20.81 167.75 22.04 188.16 20.81 195.51","72.65 195.10 69.79 159.18 65.30 158.36 64.08 162.44 64.08 165.30 65.71 177.14","35.51 158.36 35.91 162.44 35.91 166.93 35.10 172.24 35.10 176.73 32.24 182.04 30.61 187.34 26.93 194.69 27.34 187.75 28.16 180.40 28.57 175.51 28.97 169.79 29.79 164.08 30.20 158.77"]],["FOREARM",["6.12 88.57 10.20 75.10 14.69 70.20 16.32 74.28 19.18 73.46 4.48 97.55 0 100","84.48 69.79 83.26 73.46 80 73.06 95.10 98.36 100 100.40 93.46 89.38 89.79 76.32","77.55 72.24 77.55 77.55 80.40 84.08 85.30 89.79 92.24 101.22 94.69 99.59","6.93 101.22 13.46 90.61 18.77 84.08 21.63 77.14 21.22 71.83 4.89 98.77"]]],"b":[["HEAD",["50.63 0 45.95 0.85 40.85 5.53 40.42 12.76 45.10 20 55.74 20 59.14 13.61 59.57 4.68 55.74 1.27"]],["TRAPEZIUS",["44.68 21.70 47.65 21.70 47.23 38.29 47.65 64.68 38.29 53.19 35.31 40.85 31.06 36.59 39.14 33.19 43.82 27.23","52.34 21.70 55.74 21.70 56.59 27.23 60.85 32.76 68.93 36.59 64.68 40.42 61.70 53.19 52.34 64.68 53.19 38.29"]],["BACK_DELTOIDS",["29.36 37.02 22.97 39.14 17.44 44.25 18.29 53.61 24.25 49.36 27.23 46.38","71.06 37.02 78.29 39.57 82.55 44.68 81.70 53.61 74.89 48.93 72.34 45.10"]],["UPPER_BACK",["31.06 38.72 28.08 48.93 28.51 55.31 34.04 75.31 47.23 71.06 47.23 66.38 36.59 54.04 33.61 41.27","68.93 38.72 71.91 49.36 71.48 56.17 65.95 75.31 52.76 71.06 52.76 66.38 63.40 54.46 66.38 41.70"]],["TRICEPS",["26.80 49.78 17.87 55.74 14.46 72.34 16.59 81.70 21.70 63.82 26.80 55.74","73.61 50.21 82.12 55.74 85.95 73.19 83.40 82.12 77.87 62.97 73.19 55.74","26.80 58.29 26.80 68.51 22.97 75.31 19.14 77.44 22.55 65.53","72.76 58.29 77.02 64.68 80.42 77.44 76.59 75.31 72.76 68.93"]],["LOWER_BACK",["47.65 72.76 34.46 77.02 35.31 83.40 49.36 102.12 46.80 82.97","52.34 72.76 65.53 77.02 64.68 83.40 50.63 102.12 53.19 83.82"]],["FOREARM",["86.38 75.74 91.06 83.40 93.19 94.04 100 106.38 96.17 104.25 88.08 89.36 84.25 83.82","13.61 75.74 8.93 83.82 6.80 93.61 0 106.38 3.82 104.25 12.34 88.51 15.74 82.97","81.27 79.57 77.44 77.87 79.14 84.68 91.06 103.82 93.19 108.93 94.46 104.68","18.72 79.57 22.12 77.87 20.85 84.25 9.36 102.97 6.80 108.51 5.10 104.68"]],["GLUTEAL",["44.68 99.57 30.21 108.51 29.78 118.72 31.48 125.95 47.23 121.27 49.36 114.89","55.31 99.14 51.06 114.46 52.34 120.85 68.08 125.95 69.78 119.14 69.36 108.51"]],["ABDUCTOR",["48.08 122.97 44.68 122.97 41.27 125.53 45.10 144.25 48.51 135.74 48.93 129.36","51.91 122.55 55.74 123.40 59.14 125.95 54.89 144.25 51.91 136.17 51.06 129.36"]],["HAMSTRING",["28.93 122.12 31.06 129.36 36.59 125.95 35.31 135.31 34.46 150.21 29.36 158.29 28.93 146.80 27.65 141.27 27.23 131.48","71.48 121.70 69.36 128.93 63.82 125.95 65.53 136.59 66.38 150.21 71.06 158.29 71.48 147.65 72.76 142.12 73.61 131.91","38.72 125.53 44.25 145.95 40.42 166.80 36.17 152.76 37.02 135.31","61.70 125.53 63.40 136.17 64.25 153.19 60 166.80 56.17 146.38"]],["KNEES",["34.46 153.19 31.06 159.14 33.61 166.38 37.44 162.55","66.38 153.61 62.97 162.97 66.80 166.38 69.36 159.14"]],["CALVES",["29.36 160.42 28.51 167.23 24.68 179.57 23.82 192.76 25.53 197.02 28.51 193.19 29.78 180 31.91 171.06 31.91 166.80","37.44 165.10 35.31 167.65 33.19 171.91 31.06 180.42 30.21 191.91 34.04 200 38.72 190.63 39.14 168.93","62.97 165.10 61.27 168.51 61.70 190.63 66.38 199.57 70.63 191.91 68.93 179.57 66.80 170.21","70.63 160.42 72.34 168.51 75.74 179.14 76.59 192.76 74.46 196.59 72.34 193.61 70.63 179.57 68.08 168.08"]],["LEFT_SOLEUS",["28.51 195.74 30.21 195.74 33.61 201.70 30.63 220 28.51 213.61 26.80 198.29"]],["RIGHT_SOLEUS",["69.78 195.74 71.91 195.74 73.61 198.29 71.91 213.19 70.21 219.57 67.23 202.12"]]]};
+var PART_M = { '胸': { m: ['CHEST'], s: ['TRICEPS', 'FRONT_DELTOIDS'] }, '背': { m: ['UPPER_BACK', 'TRAPEZIUS'], s: ['BICEPS', 'BACK_DELTOIDS', 'LOWER_BACK'] }, '腿': { m: ['QUADRICEPS', 'HAMSTRING', 'GLUTEAL'], s: ['CALVES', 'ABDUCTORS', 'ABDUCTOR'] }, '肩': { m: ['FRONT_DELTOIDS', 'BACK_DELTOIDS'], s: ['TRAPEZIUS', 'TRICEPS'] }, '手臂': { m: ['BICEPS', 'TRICEPS'], s: ['FOREARM'] }, '核心': { m: ['ABS', 'OBLIQUES'], s: ['LOWER_BACK'] } };
+var PART_SUB = { '胸': '三頭、前三角', '背': '二頭、後三角、下背', '腿': '小腿、內收／外展', '肩': '斜方、三頭', '手臂': '前臂', '核心': '下背' };
+var M2P = {};
+for (var pk in PART_M) PART_M[pk].m.forEach(function (m) { M2P[m] = M2P[m] || pk; });
+M2P.LOWER_BACK = '背'; M2P.CALVES = '腿'; M2P.FOREARM = '手臂'; M2P.ABDUCTORS = '腿'; M2P.ABDUCTOR = '腿'; M2P.LEFT_SOLEUS = '腿'; M2P.RIGHT_SOLEUS = '腿'; M2P.CHEST = '胸'; M2P.ABS = '核心'; M2P.OBLIQUES = '核心'; M2P.BICEPS = '手臂'; M2P.TRICEPS = '手臂'; M2P.FRONT_DELTOIDS = '肩'; M2P.BACK_DELTOIDS = '肩'; M2P.TRAPEZIUS = '背';
+/* view：f 正面、b 背面；lv：{肌肉: 1~3}；opt.sel 框起來的部位、opt.tap 可以點 */
+function body(view, lv, w, opt) {
+  opt = opt || {}; var p = '';
+  BODY[view].forEach(function (x) {
+    var m = x[0], head = m === 'HEAD' || m === 'NECK' || m === 'KNEES', l = lv[m] || 0;
+    var f = head ? 'var(--hd)' : (l ? 'var(--b' + l + ')' : 'var(--db)');
+    var st = opt.sel && !head && M2P[m] === opt.sel ? ';stroke:var(--y);stroke-width:1.6' : '';
+    x[1].forEach(function (pt) { p += '<polygon points="' + pt + '"' + (opt.tap && !head ? ' data-act="muscle" data-v="' + (M2P[m] || '') + '"' : '') + ' style="fill:' + f + st + '"/>'; });
+  });
+  return '<svg class="bm' + (opt.tap ? ' tap' : '') + '" width="' + w + '" height="' + (w * 2) + '" viewBox="0 0 100 200" aria-hidden="true">' + p + '</svg>';
+}
+function lvOf(part, scale) {
+  var o = {}, P = PART_M[part]; scale = scale || 3; if (!P) return o;
+  P.s.forEach(function (m) { o[m] = Math.max(1, scale - 1); }); P.m.forEach(function (m) { o[m] = scale; });
+  return o;
+}
+function merge(list) { var o = {}; list.forEach(function (x) { for (var k in x) o[k] = Math.max(o[k] || 0, x[k]); }); return o; }
+function bodyView(part) { return part === '背' ? 'b' : 'f'; }
+
+/* ===== 圖示（線條統一 2px，跟著文字顏色）===== */
+function sv(d, s, w) { return '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2.4) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+var NAVIC = {
+  today: '<rect x="5.5" y="5.5" width="3.5" height="13" rx="1.2"/><rect x="15" y="5.5" width="3.5" height="13" rx="1.2"/><path d="M3 9.5v5M21 9.5v5M9 12h6"/>',
+  hist: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  prog: '<path d="M4 20h16M5 16.5l4.5-5 3.5 3.5L19.5 7"/><path d="M14.5 6.5h5v5"/>',
+  calc: '<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M8.5 7.5h7"/><circle cx="9" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="15" cy="12" r=".9"/><circle cx="9" cy="16" r=".9"/><circle cx="12" cy="16" r=".9"/><circle cx="15" cy="16" r=".9"/>'
+};
+function ic(k, s) { return sv(NAVIC[k], s || 22, 2); }
+var BACK = '<path d="m15 18-6-6 6-6"/>', FWD = '<path d="m9 18 6-6-6-6"/>', PLUS = '<path d="M12 5v14M5 12h14"/>', SRCH = '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', UNDO = '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>', CHECK = '<path d="m5 12 5 5 9-10"/>', UPARR = '<path d="M12 19V5M6 11l6-6 6 6"/>';
+var MOON = sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>', 18, 2), SUN = sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 18, 2);
+function eqTags(eq) { return normEq(eq).split(HSEP).map(function (e) { return '<span class="tag">' + esc(e) + '</span>'; }).join(''); }
+
+/* ===== ④ 錯誤紀錄（只存在這台手機，最近 15 筆）===== */
+function logErr(msg) {
+  try {
+    var a = load('gl_errlog', []), d = new Date();
+    a.unshift({ t: (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()), m: String(msg).slice(0, 300), v: S.view });
+    save('gl_errlog', a.slice(0, 15));
+  } catch (e) {}
+}
+
+/* ===== 同步 ===== */
+var SYNC_TIMEOUT = 20000;
+function applyOp(sets, op) {
+  if (op.op === 'upsert') { var i = sets.findIndex(function (s) { return s.id === op.set.id; }); if (i >= 0) sets[i] = op.set; else sets.push(op.set); }
+  else if (op.op === 'delete') { return sets.filter(function (s) { return s.id !== op.id; }); }
+  return sets;
+}
+function isCOp(op) { return op.op === 'cardio' || op.op === 'cardioDel'; }
+function applyCardio(list, op) {
+  if (op.op === 'cardio') { var i = list.findIndex(function (c) { return c.id === op.c.id; }); if (i >= 0) list[i] = op.c; else list.push(op.c); }
+  else if (op.op === 'cardioDel') return list.filter(function (c) { return c.id !== op.id; });
+  return list;
+}
+function queue(op) {
+  S.outbox.push(op);
+  if (op.op === 'custom') S.custom.push(op.item); else if (isCOp(op)) S.cardio = applyCardio(S.cardio, op); else S.sets = applyOp(S.sets, op);
+  persist(); scheduleSync();
+}
+function scheduleSync() { clearTimeout(scheduleSync.t); scheduleSync.t = setTimeout(syncNow, 1200); }
+function syncNow() {
+  if (!HAS_SERVER) return;
+  if (S.syncing && Date.now() - S.syncStart < SYNC_TIMEOUT) return;
+  var myRun = (S.syncRun || 0) + 1; S.syncRun = myRun; S.syncStart = Date.now();
+  clearTimeout(syncNow.retry); clearTimeout(syncNow.to);
+  if (navigator.onLine === false) { S.syncing = false; S.syncState = 'off'; renderSync(); return; }
+  S.syncing = true; renderSync();
+  var sent = S.outbox.slice();
+  /* ③ 20 秒沒回應就當失敗，15 秒後自動重試 */
+  syncNow.to = setTimeout(function () {
+    if (myRun !== S.syncRun || !S.syncing) return;
+    S.syncRun++; S.syncing = false; S.syncState = 'off';
+    logErr('同步超過 20 秒沒回應，稍後自動重試'); renderSync();
+    syncNow.retry = setTimeout(syncNow, 15000);
+  }, SYNC_TIMEOUT);
+  try {
+    callSync(sent, function (data) {
+      if (myRun !== S.syncRun) return;
+      clearTimeout(syncNow.to); S.syncing = false;
+      try {
+        /* 試算表程式（Code.gs）還沒更新到有氧版：有氧先留在手機，等更新後再補傳 */
+        var oldSrv = !data.cardio;
+        S.noCardioSrv = oldSrv;
+        S.outbox = (oldSrv ? sent.filter(isCOp) : []).concat(S.outbox.slice(sent.length));
+        var sets = normSets(data.sets);
+        S.outbox.forEach(function (op) { if (op.op !== 'custom' && !isCOp(op)) sets = applyOp(sets, op); });
+        var custom = data.custom.slice();
+        S.outbox.forEach(function (op) { if (op.op === 'custom') custom.push(op.item); });
+        var cardio = oldSrv ? S.cardio : data.cardio.slice();
+        if (!oldSrv) S.outbox.forEach(function (op) { if (isCOp(op)) cardio = applyCardio(cardio, op); });
+        var changed = JSON.stringify(S.sets) !== JSON.stringify(sets) || JSON.stringify(S.custom) !== JSON.stringify(custom) || JSON.stringify(S.cardio) !== JSON.stringify(cardio);
+        S.sets = normSets(sets); S.custom = custom; S.cardio = cardio;
+        S.syncState = 'ok'; persist();
+        if (changed) softRender(); else renderSync();
+        if (S.outbox.some(function (op) { return !(oldSrv && isCOp(op)); })) scheduleSync();
+      } catch (e) { logErr('同步資料處理失敗：' + (e && e.message || e)); S.syncState = 'off'; renderSync(); }
+    }, function (err) {
+      if (myRun !== S.syncRun) return;
+      clearTimeout(syncNow.to);
+      S.syncing = false; S.syncState = 'off'; logErr('同步失敗：' + (err && err.message || err)); renderSync();
+      if (!S.badKey) syncNow.retry = setTimeout(syncNow, 30000); else render();
+    });
+  } catch (e) { clearTimeout(syncNow.to); S.syncing = false; S.syncState = 'off'; logErr('同步無法開始：' + (e && e.message || e)); renderSync(); }
+}
+function syncLabel() {
+  var c = 'ok', t = '已同步';
+  if (S.syncState === 'demo') { c = 'demo'; t = IS_GAS ? '示範模式' : '未連線'; }
+  else if (S.badKey) { c = 'off'; t = '密碼錯誤'; }
+  else if (S.outbox.length) { c = S.syncState === 'off' ? 'off' : 'wait'; t = (S.syncState === 'off' ? '離線 · ' : '') + S.outbox.length + ' 筆待上傳'; }
+  else if (S.syncState === 'off') { c = 'off'; t = '離線'; }
+  else if (S.syncing) { c = 'ing'; t = '同步中…'; }
+  return '<button class="sync ' + c + '" data-act="sheet" data-v="err" aria-label="同步狀態：' + t + '"><span class="dot"></span>' + t + '</button>';
+}
+function renderSync() { var el = document.getElementById('sync'); if (el) el.innerHTML = syncLabel(); }
+window.addEventListener('online', function () { S.syncState = 'ok'; syncNow(); });
+window.addEventListener('offline', function () { S.syncState = 'off'; renderSync(); });
+setInterval(function () { if (S.outbox.length) syncNow(); }, 60000);
+
+/* ===== 共用：趨勢、新紀錄 ===== */
+var PRTAG = '<span class="pr">新紀錄 PR</span>';
+function priorMax(ex, eq, date) { var m = 0, any = false; setsOf(ex, eq).forEach(function (s) { if (s.date < date) { any = true; if (kg(s) > m) m = kg(s); } }); return any ? m : null; }
+/* 這一組是否打破紀錄：比以前每一天都重，也比今天前面的組重（第一次做的組合不算） */
+function isPR(s, dayList, pm) {
+  if (pm == null || kg(s) <= pm + 1e-9) return false;
+  return !dayList.some(function (o) { return o.setNo < s.setNo && kg(o) >= kg(s) - 1e-9; });
+}
+function trendTag(m, lastSets) {
+  if (!lastSets || !lastSets.length) return '';
+  var lm = maxSet(lastSets), r = Math.round(toUnit(kg(m) - kg(lm), m.unit) * 2) / 2;
+  if (Math.abs(r) < 0.5) return '<span class="tr same">＝ 持平</span>';
+  return '<span class="tr ' + (r > 0 ? 'up' : 'down') + '">' + (r > 0 ? '▲ +' : '▼ ') + fmt(Math.abs(r)) + '</span>';
+}
+function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+function partOfSet(s) { return s.part || partOf(s.exercise); }
+function dayVol(list) { return list.reduce(function (a, s) { return a + kg(s) * s.reps; }, 0); }
+var WEEK_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+function weekMon(offset) { var t = new Date(); t.setHours(0, 0, 0, 0); var m = new Date(t); m.setDate(t.getDate() - ((t.getDay() + 6) % 7) + 7 * (offset || 0)); return m; }
+function groupDay(d) {
+  var order = [], by = {};
+  S.sets.filter(function (s) { return s.date === d; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; }).forEach(function (s) {
+    var k = keyOf(s.exercise, s.equipment); if (!by[k]) { by[k] = []; order.push(k); } by[k].push(s);
+  });
+  return order.map(function (k) { return by[k].sort(function (a, b) { return a.setNo - b.setNo; }); });
+}
+function prCount(g, d) { var pm = priorMax(g[0].exercise, g[0].equipment, d); return g.filter(function (s) { return isPR(s, g, pm); }).length; }
+
+/* ===== 有氧：資料與共用 ===== */
+var RUN = '<circle cx="14.5" cy="4" r="2"/><path d="M13 7.5 10 13l4 2.5V21M10 13l-4.5 1M13 7.5l3.5 3 3-1M10 13l-2 6H4.5"/>';
+var MI = 1.609344;
+/* 有氧圖示：心電圖，跟肌肉圖同樣淺底（--dk）＋亮藍線，基線用肌肉圖的灰 */
+function ecg(w) { return '<svg width="' + w + '" height="' + Math.round(w * 0.75) + '" viewBox="0 0 32 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 13h30" style="stroke:var(--db)" stroke-width="1.6"/><path d="M1 13h7l2.5-5 3.5 11 3.5-16 3 12 2-2h8.5" style="stroke:var(--b3)" stroke-width="2.4"/></svg>'; }
+function cardioItems() { var out = CARDIO.slice(); S.custom.forEach(function (c) { if (c.type === '有氧' && out.indexOf(c.name) < 0) out.push(c.name); }); return out; }
+function cOf(item) { return S.cardio.filter(function (c) { return c.item === item; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.time < b.time ? -1 : 1); }); }
+function cDay(d) { return S.cardio.filter(function (c) { return c.date === d; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; }); }
+function cLastBefore(item, date) { var l = cOf(item).filter(function (c) { return c.date < date; }); return l.length ? l[l.length - 1] : null; }
+function cLastUsed(item) { var l = cOf(item); return l.length ? l[l.length - 1].date : ''; }
+function nz(v) { return v != null && v !== '' && !isNaN(v); }
+function cKmh(c) { return nz(c.speed) ? (c.du === 'mile' ? c.speed * MI : c.speed) : null; }
+function cDu(c) { return c.du === 'mile' ? 'mile' : 'km'; }
+function cSpdU(c) { return c.du === 'mile' ? 'mph' : 'km/h'; }
+/* 「坡度 12% · 5.5 km/h · 2.8 km」；沒填的不顯示 */
+function cDesc(c, noMin) {
+  var a = [];
+  if (!noMin && nz(c.min)) a.push(fmt(c.min) + ' 分');
+  if (nz(c.incline)) a.push('坡度 ' + fmt(c.incline) + '%');
+  if (nz(c.speed)) a.push(fmt(c.speed) + ' ' + cSpdU(c));
+  if (nz(c.dist)) a.push(fmt(c.dist) + ' ' + cDu(c));
+  return a.join(' · ');
+}
+function cExtra(c) { var a = []; if (nz(c.kcal)) a.push(fmt(c.kcal) + ' kcal'); if (nz(c.hr)) a.push('平均心率 ' + fmt(c.hr)); return a.join(' · '); }
+function cMinSum(list) { return list.reduce(function (a, c) { return a + (nz(c.min) ? Number(c.min) : 0); }, 0); }
+/* 坡度或速度比以前每一次都高＝新紀錄（第一次做不算） */
+function cIsPR(c) {
+  var prev = cOf(c.item).filter(function (o) { return o.id !== c.id && (o.date < c.date || (o.date === c.date && o.time < c.time)); });
+  if (!prev.length) return false;
+  var mi = null, ms = null; prev.forEach(function (o) { if (nz(o.incline) && (mi == null || +o.incline > mi)) mi = +o.incline; var k = cKmh(o); if (k != null && (ms == null || k > ms)) ms = k; });
+  return (nz(c.incline) && mi != null && +c.incline > mi + 1e-9) || (cKmh(c) != null && ms != null && cKmh(c) > ms + 1e-6);
+}
+function cTrend(c) {
+  var l = cLastBefore(c.item, c.date); if (!l) return '';
+  if (nz(c.incline) && nz(l.incline) && Math.abs(c.incline - l.incline) > 1e-9) { var d = c.incline - l.incline; return '<span class="tr ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲ 坡度 +' : '▼ 坡度 ') + fmt(Math.abs(d)) + '</span>'; }
+  var a = cKmh(c), b = cKmh(l);
+  if (a != null && b != null && Math.abs(a - b) > 0.05) { var ds = c.du === 'mile' ? (a - b) / MI : a - b; return '<span class="tr ' + (ds > 0 ? 'up' : 'down') + '">' + (ds > 0 ? '▲ 速度 +' : '▼ 速度 ') + fmt(Math.abs(ds)) + '</span>'; }
+  return '<span class="tr same">＝ 持平</span>';
+}
+function cCard(c) {
+  var big = nz(c.min) ? fmt(c.min) + '<small style="font-size:15px"> 分</small>' : (nz(c.dist) ? fmt(c.dist) + '<small style="font-size:15px"> ' + cDu(c) + '</small>' : '—');
+  return '<button class="exc cx" data-act="openCardio" data-v="' + esc(c.id) + '"><span class="bt">' + ecg(34) + '</span>' +
+    '<span class="col" style="flex:1;gap:4px"><span style="font-size:16px;font-weight:900;line-height:1.3">' + esc(c.item) + '</span><span class="row wrap" style="gap:4px"><span class="ctag">有氧</span><span class="mu" style="font-size:11px">' + esc(cDesc(c, true) || cExtra(c)) + '</span></span></span>' +
+    '<span class="col" style="align-items:flex-end;gap:2px;flex:none"><span class="n" style="font-size:34px;line-height:.95">' + big + '</span>' + (cIsPR(c) ? PRTAG : cTrend(c)) + '</span></button>';
+}
+function cRow(c) {
+  return '<div class="card row sb" style="padding:10px 14px"><span class="col" style="min-width:0"><span style="font-weight:700">' + esc(c.item) + (cIsPR(c) ? ' ' + PRTAG : '') + '</span><span class="hint" style="font-size:12px">有氧' + (cExtra(c) ? ' · ' + esc(cExtra(c)) : '') + '</span></span>' +
+    '<span style="font-size:12px;font-weight:700;text-align:right;max-width:58%">' + esc(cDesc(c)) + '</span></div>';
+}
+
+/* ===== 畫面：記錄有氧 ===== */
+var CSTEP = { cm: 1, ci: 0.5, cs: 0.1, cd: 0.1 };
+function clogInit(item, editId) {
+  var e = editId ? S.cardio.filter(function (c) { return c.id === editId; })[0] : null;
+  var base = e || cLastBefore(item, workDate()) || cOf(item).slice(-1)[0];
+  var str = function (v) { return nz(v) ? String(v) : ''; };
+  S.clog = { item: item, editId: e ? e.id : null, du: base ? cDu(base) : 'km', cm: e ? str(e.min) : '', ci: e ? str(e.incline) : '', cs: e ? str(e.speed) : '', cd: e ? str(e.dist) : '', ck: e ? str(e.kcal) : '', ch: e ? str(e.hr) : '', auto: !e };
+}
+function cAutoDist() { var C = S.clog, m = parseFloat(C.cm), sp = parseFloat(C.cs); return (m > 0 && sp > 0) ? String(Math.round(m / 60 * sp * 100) / 100) : ''; }
+function cHint(f) {
+  var C = S.clog;
+  if (f === 'cm') return '每次 ± 1 分';
+  if (f === 'ci') return '每次 ± 0.5';
+  if (f === 'cs') { var v = parseFloat(C.cs); return '每次 ± 0.1' + (v > 0 ? ' · ≈ ' + fmt(C.du === 'km' ? v / MI : v * MI) + ' ' + (C.du === 'km' ? 'mph' : 'km/h') : ''); }
+  if (f === 'cd') return C.auto ? (C.cd ? '時間×速度算好了，可改' : '填時間和速度會自動算') : '<button type="button" class="lnk" data-act="cdist">用時間×速度重算</button>';
+  return '';
+}
+function vCLog() {
+  var C = S.clog, t = workDate(), last = cLastBefore(C.item, t), mine = cDay(t).filter(function (c) { return c.item === C.item; });
+  var h = '<div class="pad" style="gap:10px"><div class="row">' + backBtn('today') + '<h1 style="font-size:22px;font-weight:900;margin:0;line-height:1.2">' + esc(C.item) + '</h1><span class="ctag">有氧</span></div>';
+  var lt = '還沒有上次的紀錄，這次記下來，下次就會在這裡看到';
+  if (last) { var d = daysAgo(last.date) - daysAgo(t); lt = '上次 ' + md(last.date) + '（' + (d === 1 ? (isBackfill() ? '前一天' : '昨天') : d + ' 天前') + '）<br><b style="color:var(--ink);font-size:13px">' + esc(cDesc(last) || '—') + '</b>' + (cExtra(last) ? '<br>' + esc(cExtra(last)) : ''); }
+  h += '<div class="dkcard row" style="padding:10px 14px;gap:12px"><span class="bt" style="width:46px;height:40px">' + ecg(34) + '</span><span class="mu" style="font-size:12px;line-height:1.6">' + lt + '</span></div>';
+  if (mine.length) {
+    h += '<div class="row sb lab"><span>' + (isBackfill() ? md(t) + '（補記）' : '今天') + '已記</span><span>點一下修改 · 左滑刪除</span></div><div class="sets">';
+    mine.forEach(function (c) {
+      var pr = cIsPR(c);
+      h += '<div class="setw"><div class="bgR" aria-hidden="true">刪除</div><button class="set' + (pr ? ' prset' : '') + (C.editId === c.id ? ' ed' : '') + (S.justSaved === c.id ? ' new' : '') + '" data-act="editCardio" data-v="' + c.id + '" data-sw="' + c.id + '" aria-label="' + esc(cDesc(c)) + '，點一下修改">' +
+        '<span class="n" style="font-size:24px;flex:none">' + (nz(c.min) ? fmt(c.min) + '<small style="font-size:13px"> 分</small>' : '—') + '</span><span style="flex:1;font-size:12px">' + esc(cDesc(c, true)) + '</span>' + (pr ? '<span class="pr dk">新紀錄 PR</span>' : cTrend(c)) + '</button></div>';
+    });
+    h += '</div>';
+  }
+  var ed = !!C.editId;
+  h += '<div class="row sb" style="margin-top:4px;padding-top:12px;border-top:3px solid var(--a)"><div class="row" style="gap:8px"><span style="font-size:15px;font-weight:900;' + (ed ? 'color:var(--a)' : '') + '">' + (ed ? '修改這一筆' : (mine.length ? '再記一筆' : '這次')) + '</span>' +
+    (!ed && last ? '<button class="fill" data-act="cfill">' + sv(UNDO, 13, 2.4) + '照上次</button>' : '') + '</div>' +
+    '<div class="seg" role="group" aria-label="速度距離單位"><span class="knob" style="transform:translateX(' + (C.du === 'km' ? 0 : 100) + '%)"></span><button class="' + (C.du === 'km' ? 'on' : '') + '" data-act="cdu" data-v="km">km</button><button class="' + (C.du === 'mile' ? 'on' : '') + '" data-act="cdu" data-v="mile">mile</button></div></div>';
+  h += '<div class="row" style="gap:12px;align-items:flex-start">' + stepper('cm', '時間（分）', C.cm, cHint('cm'), 'numeric') + stepper('ci', '坡度（%）', C.ci, cHint('ci'), 'decimal') + '</div>';
+  h += '<div class="row" style="gap:12px;align-items:flex-start">' + stepper('cs', '速度（' + (C.du === 'km' ? 'km/h' : 'mph') + '）', C.cs, cHint('cs'), 'decimal') + stepper('cd', '距離（' + C.du + '）', C.cd, cHint('cd'), 'decimal') + '</div>';
+  h += '<div class="row" style="gap:12px;align-items:flex-start"><div class="stw"><label class="lab" for="ck">卡路里（kcal）</label><input class="cin" id="ck" inputmode="numeric" value="' + esc(C.ck) + '" placeholder="看手錶，可空白" autocomplete="off"></div>' +
+    '<div class="stw"><label class="lab" for="ch">平均心率（bpm）</label><input class="cin" id="ch" inputmode="numeric" value="' + esc(C.ch) + '" placeholder="看手錶，可空白" autocomplete="off"></div></div>';
+  h += '<div class="hint" style="font-size:12px">只填有的就好，沒有的欄位留空也能存。</div>';
+  if (ed) h += '<button class="prim" data-act="saveCardio">儲存修改</button><div class="row sb"><button class="ghost" data-act="cancelCardio">取消修改</button><button class="ghost red" data-act="delCardioEdit">刪除這筆</button></div>';
+  else h += '<button class="prim" data-act="saveCardio">存這次有氧</button><button class="ghost" data-act="go" data-v="today">' + (mine.length ? '做完了，回今天' : '取消') + '</button>';
+  return h + '<div style="height:24px"></div></div>';
+}
+function readCInputs() { var C = S.clog; if (!C) return; ['cm', 'ci', 'cs', 'cd', 'ck', 'ch'].forEach(function (f) { var el = document.getElementById(f); if (el) C[f] = el.value.trim(); }); }
+function cSetDist() { var C = S.clog; if (!C || !C.auto) return; C.cd = cAutoDist(); var el = document.getElementById('cd'); if (el) el.value = C.cd; var hh = document.getElementById('h_cd'); if (hh) hh.innerHTML = cHint('cd'); }
+function cUpdHints() { ['cs', 'cd'].forEach(function (f) { var hh = document.getElementById('h_' + f); if (hh) hh.innerHTML = cHint(f); }); }
+function cStep(f, d) {
+  var C = S.clog; if (!C) return;
+  var inp = document.getElementById(f); if (inp) C[f] = inp.value;
+  var v = Math.max(0, (parseFloat(C[f]) || 0) + d * CSTEP[f]);
+  C[f] = String(Math.round(v * 100) / 100); if (inp) inp.value = C[f];
+  if (f === 'cd') C.auto = false;
+  if (f === 'cm' || f === 'cs') cSetDist();
+  cUpdHints();
+}
+function delCardio(id, undoable) {
+  readCInputs();
+  var c = S.cardio.filter(function (x) { return x.id === id; })[0]; if (!c) { render(); return; }
+  if (S.clog && S.clog.editId === id) clogInit(S.clog.item);
+  queue({ op: 'cardioDel', id: id }); render();
+  toast('已刪除' + c.item + '紀錄', false, undoable ? function () { queue({ op: 'cardio', c: c }); readCInputs(); render(); toast('已復原'); } : null);
+}
+
+/* ===== 畫面：進步（有氧）===== */
+function bars(list) {
+  var W = 340, H = 170, B = 140, T = 16, n = list.length, bw = 26, gap = (W - 40 - bw * n) / (n - 1);
+  var mx = Math.max.apply(null, list.map(function (x) { return x.v; }).concat([30])), st = mx > 300 ? 100 : mx > 120 ? 50 : (mx > 60 ? 30 : 15); mx = Math.ceil(mx / st) * st;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="每週有氧分鐘數">';
+  for (var v = 0; v <= mx; v += st) { var y = B - v / mx * (B - T); s += '<line x1="0" x2="' + (W - 34) + '" y1="' + y + '" y2="' + y + '" style="stroke:var(--line)"/><text x="' + W + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" style="fill:var(--mu)">' + v + '</text>'; }
+  list.forEach(function (x, i) {
+    var X = i * (bw + gap), h = x.v / mx * (B - T), last = i === n - 1;
+    if (x.v > 0) s += '<rect x="' + X.toFixed(1) + '" y="' + (B - h).toFixed(1) + '" width="' + bw + '" height="' + h.toFixed(1) + '" rx="5" style="fill:' + (last ? 'var(--y)' : 'var(--a)') + '"/>';
+    if (last || i % 2 === 1) s += '<text x="' + (X + bw / 2).toFixed(1) + '" y="' + (B + 16) + '" text-anchor="middle" font-size="10" style="fill:var(--mu)">' + x.l + '</text>';
+    if (last && x.v > 0) s += '<text x="' + (X + bw / 2).toFixed(1) + '" y="' + (B - h - 5).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">' + fmt(x.v) + '</text>';
+  });
+  return s + '</svg>';
+}
+function vProgressCardio(h, anim) {
+  if (!S.cardio.length) return h + '<div class="empty">記錄幾次有氧之後，這裡會畫出每週總時間和坡度、速度的變化。</div></div>';
+  var wk = [];
+  for (var i = -7; i <= 0; i++) { var m = weekMon(i), from = ymd(m), e = new Date(m); e.setDate(m.getDate() + 6); var to = ymd(e); wk.push({ l: i === 0 ? '本週' : md(from), v: cMinSum(S.cardio.filter(function (c) { return c.date >= from && c.date <= to; })), n: S.cardio.filter(function (c) { return c.date >= from && c.date <= to; }).length }); }
+  var cur = wk[7].v, diff = cur - wk[6].v, avg = Math.round(wk.reduce(function (a, x) { return a + x.v; }, 0) / 8);
+  h += '<div class="card" style="padding:14px"><div class="mu" style="font-size:13px">本週有氧總時間</div><div class="row" style="align-items:baseline;gap:8px"><span class="n" style="font-size:38px;line-height:1.1">' + fmt(cur) + '<small style="font-size:15px"> 分</small></span>' +
+    (diff ? '<span class="tr ' + (diff > 0 ? 'up' : 'down') + '" style="font-size:12px">' + (diff > 0 ? '▲ 比上週多 ' : '▼ 比上週少 ') + fmt(Math.abs(diff)) + ' 分</span>' : '<span class="tr same" style="font-size:12px">＝ 跟上週一樣</span>') + '</div>' +
+    '<div style="margin-top:6px">' + bars(wk) + '</div><div class="mu" style="font-size:12px">近 8 週 · 平均每週 ' + avg + ' 分 · 本週 ' + wk[7].n + ' 次</div></div>';
+  var items = cardioItems().filter(function (n) { return cOf(n).length; }).sort(function (a, b) { return cLastUsed(a) < cLastUsed(b) ? 1 : -1; });
+  var P = S.prog; if (!P.citem || items.indexOf(P.citem) < 0) P.citem = items[0];
+  h += '<div class="row sb lab"><span>選項目</span><span>只顯示練過的</span></div><div class="row wrap">' + items.map(function (n) { return '<button class="chip' + (n === P.citem ? ' on' : '') + '" data-act="pcitem" data-v="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>';
+  var all = cOf(P.citem), lastU = all[all.length - 1].du === 'mile' ? 'mile' : 'km', inc = P.cm === 'inc';
+  var val = function (c) { if (inc) return nz(c.incline) ? +c.incline : null; var k = cKmh(c); return k == null ? null : (lastU === 'mile' ? k / MI : k); };
+  var byD = {}; all.forEach(function (c) { var v = val(c); if (v != null && (byD[c.date] == null || v > byD[c.date])) byD[c.date] = v; });
+  var pts = Object.keys(byD).sort().map(function (d) { return { d: d, v: Math.round(byD[d] * 10) / 10 }; }).slice(-20);
+  var u = inc ? '%' : (lastU === 'mile' ? 'mph' : 'km/h');
+  h += '<div class="card" style="padding:14px"><div class="row sb" style="align-items:flex-start"><div style="min-width:0"><div class="mu" style="font-size:13px">' + esc(P.citem) + ' · 每次的' + (inc ? '坡度' : '速度') + '</div>';
+  if (pts.length) {
+    var cv = pts[pts.length - 1].v, ch = Math.round((cv - pts[0].v) * 10) / 10, best = pts.reduce(function (a, p) { return p.v > a.v ? p : a; }, pts[0]);
+    h += '<div class="row" style="align-items:baseline;gap:8px"><span class="n" style="font-size:38px;line-height:1.1">' + fmt(cv) + '<small style="font-size:15px"> ' + u + '</small></span>' + (pts.length < 2 ? '' : (Math.abs(ch) < 0.05 ? '<span class="tr same">＝ 持平</span>' : '<span class="tr ' + (ch > 0 ? 'up' : 'down') + '" style="font-size:12px">' + (ch > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(ch)) + ' ' + u + '</span>')) + '</div></div>' +
+      '<div style="flex:none">' + segH('pcm', ['spd', '速度'], ['inc', '坡度'], P.cm) + '</div></div><div style="margin-top:8px">' + chart(pts, u, anim) + '</div>' +
+      '<div class="mu" style="font-size:12px">最高 ' + fmt(best.v) + ' ' + u + '（' + md(best.d) + '）· 共 ' + all.length + ' 次 · 從 ' + fmt(pts[0].v) + ' ' + u + ' 開始</div></div>';
+  } else h += '</div><div style="flex:none">' + segH('pcm', ['spd', '速度'], ['inc', '坡度'], P.cm) + '</div></div><div class="hint" style="margin-top:8px">' + esc(P.citem) + '還沒有記過' + (inc ? '坡度' : '速度') + '。</div></div>';
+  h += '<div class="lab">最近 6 次</div><div class="list">';
+  all.slice(-6).reverse().forEach(function (c) { h += '<div><span class="mu" style="font-size:13px;flex:none">' + md(c.date) + '</span><span style="text-align:right;font-size:14px;font-weight:700">' + esc(cDesc(c) || cExtra(c) || '—') + '</span></div>'; });
+  return h + '</div><div style="height:12px"></div></div>';
+}
+
+/* ===== 畫面：今天 ===== */
+function todayGroups() { return groupDay(workDate()); }
+/* ⑧ 今天建議練：找最久沒練（同天數時本週組數較少）的部位，列常做動作＋上次重量，並提醒很久沒加重的動作 */
+function suggestion() {
+  var t = today(), from = ymd(weekMon(0)), info = {};
+  S.sets.forEach(function (s) {
+    var p = partOfSet(s); if (PARTS.indexOf(p) < 0 || p === '其他') return;
+    var x = info[p] = info[p] || { part: p, last: '', week: 0, combos: {} };
+    if (s.date > x.last) x.last = s.date;
+    if (s.date >= from && s.date <= t) x.week++;
+    var k = keyOf(s.exercise, s.equipment); x.combos[k] = x.combos[k] || {}; x.combos[k][s.date] = 1;
+  });
+  var list = Object.keys(info).map(function (p) { var x = info[p]; x.days = daysAgo(x.last); return x; }).filter(function (x) { return x.days > 0; });
+  if (!list.length) return null;
+  list.sort(function (a, b) { return b.days - a.days || a.week - b.week; });
+  var pick = list[(S.sugSkip || 0) % list.length];
+  var cs = Object.keys(pick.combos).sort(function (a, b) { return Object.keys(pick.combos[b]).length - Object.keys(pick.combos[a]).length; }).slice(0, 2);
+  var items = cs.map(function (k) { var pp = k.split('｜'), ss = sessions(pp[0], pp[1]), last = ss[ss.length - 1], m = maxSet(last.sets); return { k: k, ex: pp[0], eq: pp[1], date: last.date, m: m, ss: ss }; });
+  var stall = null;
+  items.forEach(function (it) {
+    if (stall || it.ss.length < 3) return;
+    var ms = it.ss.map(function (x) { return kg(maxSet(x.sets)); }), lastKg = ms[ms.length - 1], n = 0;
+    for (var i = ms.length - 1; i >= 0 && Math.abs(ms[i] - lastKg) < 0.01; i--) n++;
+    if (n >= 3) stall = { it: it, n: n, next: it.m.weight + (it.m.unit === 'lb' ? 5 : 2.5) };
+  });
+  return { p: pick, items: items, stall: stall, total: list.length };
+}
+function vSuggest() {
+  var g = suggestion(); if (!g) return '';
+  var h = '<div class="dkcard sug"><div class="row">' + body(bodyView(g.p.part), lvOf(g.p.part), 26) +
+    '<div class="col" style="flex:1;gap:1px"><span style="font-size:15px;font-weight:700">建議練：' + g.p.part + '</span><span class="mu" style="font-size:12px">' + g.p.days + ' 天沒練 · 本週 ' + g.p.week + ' 組</span></div>' +
+    (g.total > 1 ? '<button class="swap" data-act="sugSwap">換一個 ›</button>' : '') + '</div>';
+  g.items.forEach(function (it) {
+    h += '<div class="it"><span><b>' + esc(it.ex) + '</b>' + esc(it.eq) + ' · 上次 ' + md(it.date) + ' · ' + fmt(it.m.weight) + ' ' + it.m.unit + ' × ' + it.m.reps + '</span>' +
+      '<button class="go" data-act="sugGo" data-v="' + esc(it.k) + '" data-p="' + esc(g.p.part) + '" aria-label="開始 ' + esc(it.ex) + '">GO</button></div>';
+  });
+  if (g.stall) h += '<div class="stall"><span style="color:var(--a);flex:none">' + sv(UPARR, 15, 2.4) + '</span><span>' + esc(g.stall.it.ex) + '已經連續 ' + g.stall.n + ' 次都是 ' + fmt(g.stall.it.m.weight) + ' ' + g.stall.it.m.unit + '，可以試試 ' + fmt(g.stall.next) + ' ' + g.stall.it.m.unit + '</span></div>';
+  return h + '</div>';
+}
+function vToday() {
+  var t = workDate(), p = t.split('-'), groups = todayGroups(), n = 0, vol = 0, bf = isBackfill(), prs = 0, parts = [], cx = cDay(t), cmin = cMinSum(cx);
+  var dow = new Date(+p[0], p[1] - 1, +p[2]).getDay();
+  groups.forEach(function (g) { n += g.length; vol += dayVol(g); prs += prCount(g, t); var pp = partOfSet(g[0]); if (parts.indexOf(pp) < 0) parts.push(pp); });
+  var h = '';
+  if (bf) h += '<div class="bf"><button data-act="setDate" data-v="' + shiftDate(t, -1) + '" aria-label="前一天">‹ ' + md(shiftDate(t, -1)) + '</button><span style="flex:1;text-align:center">補記中：' + md(t) + '（週' + wd(t) + '）</span><button data-act="setDate" data-v="' + shiftDate(t, 1) + '" aria-label="後一天">' + md(shiftDate(t, 1)) + ' ›</button><button class="u" data-act="setDate" data-v="">回到今天</button></div>';
+  h += '<div class="pad"><div class="row sb"><span class="eye">' + WEEK_EN[dow] + ' · ' + Number(p[1]) + '月' + Number(p[2]) + '日</span><span class="row" style="gap:6px"><span id="sync">' + syncLabel() + '</span><button class="thm" data-act="theme" aria-label="切換深色／淺色模式">' + (S.dark ? SUN : MOON) + '</button></span></div>';
+  h += '<div class="row sb"><h1 class="h2">' + (bf ? md(t) + ' 的訓練' : '今天的訓練') + '</h1><button class="outl" data-act="sheet" data-v="date">' + ic('hist', 18) + '補記</button></div>';
+  h += '<div class="stats"><div><span class="lab" style="font-size:11px">動作</span><span class="n">' + groups.length + '</span></div><div><span class="lab" style="font-size:11px">組數</span><span class="n">' + n + '</span></div><div style="flex:1.6"><span class="lab" style="font-size:11px">總量 KG</span><span class="n">' + fmt(vol) + '</span></div>' + (cx.length ? '<div class="cxs" style="flex:1.2"><span class="lab" style="font-size:11px">有氧 分</span><span class="n">' + fmt(cmin) + '</span></div>' : '') + '</div>';
+  if (!bf) h += vSuggest();
+  cx.forEach(function (c) { if (cIsPR(c)) prs++; });
+  if (!groups.length && !cx.length) h += '<div class="empty">' + (bf ? md(t) + ' 還沒有紀錄<br>按下面的＋補記這天練的動作' : '今天還沒有紀錄<br>按下面的＋新增動作開始') + '</div>';
+  else h += '<div class="row sb lab"><span>' + (bf ? '這天做了' : '今天做了') + '</span><span>點卡片繼續加組</span></div>';
+  /* 重訓和有氧照時間排在一起 */
+  var cards = groups.map(function (g, i) { return { t: g.reduce(function (a, s) { return s.time < a ? s.time : a; }, g[0].time), g: g, i: i }; }).concat(cx.map(function (c) { return { t: c.time, c: c }; }));
+  cards.sort(function (a, b) { return a.t < b.t ? -1 : 1; });
+  cards.forEach(function (k) {
+    if (k.c) { h += cCard(k.c); return; }
+    var g = k.g, i = k.i;
+    var s0 = g[0], part = partOfSet(s0), m = maxSet(g), last = lastBefore(s0.exercise, s0.equipment, t);
+    var tag = prCount(g, t) ? PRTAG : trendTag(m, last && last.sets);
+    h += '<button class="exc" data-act="openLog" data-i="' + i + '"><span class="bt">' + body(bodyView(part), lvOf(part), 26) + '</span>' +
+      '<span class="col" style="flex:1;gap:4px"><span style="font-size:16px;font-weight:900;line-height:1.3">' + esc(s0.exercise) + '</span><span class="row wrap" style="gap:4px">' + eqTags(s0.equipment) + '<span class="mu" style="font-size:11px">' + g.length + ' 組</span></span></span>' +
+      '<span class="col" style="align-items:flex-end;gap:2px;flex:none"><span class="n" style="font-size:34px;line-height:.95">' + fmt(m.weight) + '<small style="font-size:15px"> ' + m.unit + '</small></span>' + tag + '</span></button>';
+  });
+  if (groups.length || cx.length) {
+    var lv = merge(parts.map(function (x) { return lvOf(x); }));
+    h += '<button class="sumcard" data-act="sheet" data-v="sum"><span class="dkcard row" style="padding:3px 6px;gap:2px;border-radius:12px;flex:none">' + body('f', lv, 26) + body('b', lv, 26) + '</span>' +
+      '<span class="col" style="flex:1;gap:2px"><span class="eye" style="font-size:11px">' + (bf ? '這天總結' : '今日總結') + '</span><span style="font-size:14px;font-weight:700">' + parts.join('、') + (cx.length ? (parts.length ? ' ＋ ' : '') + '有氧 ' + fmt(cmin) + ' 分' : '') + '</span><span class="mu" style="font-size:12px">' + vsLastWeek(t, vol) + '點開看全部</span></span>' +
+      (prs ? '<span class="n pr" style="font-size:22px;padding:0 10px;border-radius:8px">' + prs + ' PR</span>' : '') + '</button>';
+  }
+  return h + '</div>';
+}
+function vsLastWeek(t, vol) {
+  var lw = dayVol(S.sets.filter(function (s) { return s.date === shiftDate(t, -7); }));
+  if (!lw || !vol) return '';
+  var r = Math.round((vol - lw) / lw * 100);
+  return '比上週同一天 ' + (r >= 0 ? '+' : '') + r + '% · ';
+}
+
+/* ===== 底部面板：補記日期、總結、某天紀錄、同步狀態 ===== */
+function shDate() {
+  var days = [], t = today(), h;
+  for (var i = 6; i >= 0; i--) days.push(shiftDate(t, -i));
+  h = '<div class="h3">要補記哪一天？</div><div class="hint" style="margin:2px 0 12px">選了之後整頁會變成那天，記錄完再按「回到今天」</div><div class="wk">';
+  days.forEach(function (d) {
+    var has = S.sets.some(function (s) { return s.date === d; }) || S.cardio.some(function (c) { return c.date === d; });
+    h += '<button class="' + (d === workDate() ? 'td' : '') + '" data-act="setDate" data-v="' + (d === t ? '' : d) + '" aria-label="' + md(d) + (has ? '，有紀錄' : '') + '"><span style="font-size:10px;opacity:.7">' + (d === t ? '今天' : wd(d)) + '</span><span class="n" style="font-size:20px;line-height:1.1">' + Number(d.split('-')[2]) + '</span>' + (has ? '<span class="pt">練</span>' : '') + '</button>';
+  });
+  h += '</div><label class="outl datein" style="width:100%;justify-content:center;margin-top:10px;height:46px">' + ic('hist', 18) + '選更早的日期<input type="date" id="dpick" aria-label="選擇要補記的日期" max="' + t + '" value="' + workDate() + '"></label>';
+  return h + '<button class="ghost" data-act="closeSheet" style="width:100%;margin-top:4px">取消</button>';
+}
+function dayRows(d) {
+  return cDay(d).map(cRow).join('') + groupDay(d).map(function (g) {
+    var m = maxSet(g);
+    return '<div class="card row sb" style="padding:10px 14px"><span class="col" style="min-width:0"><span style="font-weight:700">' + esc(g[0].exercise) + (prCount(g, d) ? ' ' + PRTAG : '') + '</span><span class="hint" style="font-size:12px">' + esc(g[0].equipment) + ' · ' + esc(partOfSet(g[0])) + '</span></span>' +
+      '<span class="n" style="font-size:24px;white-space:nowrap;flex:none">' + fmt(m.weight) + '<small style="font-size:13px"> ' + m.unit + ' × ' + g.length + ' 組</small></span></div>';
+  }).join('');
+}
+function shSum() {
+  var t = workDate(), groups = todayGroups(), n = 0, vol = 0, prs = 0, parts = [];
+  groups.forEach(function (g) { n += g.length; vol += dayVol(g); prs += prCount(g, t); var pp = partOfSet(g[0]); if (parts.indexOf(pp) < 0) parts.push(pp); });
+  cDay(t).forEach(function (c) { if (cIsPR(c)) prs++; });
+  var lv = merge(parts.map(function (x) { return lvOf(x); }));
+  var h = '<div class="row sb"><span class="h3">' + (isBackfill() ? md(t) + ' 總結' : '今日總結') + '</span>' + (prs ? '<span class="pr" style="font-size:13px">' + prs + ' 個新紀錄</span>' : '') + '</div>';
+  h += '<div class="row" style="gap:14px;margin:10px 0 12px"><span class="dkcard row" style="padding:8px 10px;gap:4px;flex:none">' + body('f', lv, 56) + body('b', lv, 56) + '</span><div class="col" style="gap:8px">' +
+    [['動作', groups.length], ['組數', n], ['總量 kg', fmt(vol)]].concat(cDay(t).length ? [['有氧 分', fmt(cMinSum(cDay(t)))]] : []).map(function (x) { return '<div class="col"><span class="lab">' + x[0] + '</span><span class="n" style="font-size:30px;line-height:1">' + x[1] + '</span></div>'; }).join('') + '</div></div>';
+  var vs = vsLastWeek(t, vol); if (vs) h += '<div class="hint" style="margin-bottom:8px">' + vs.replace(' · ', '') + '</div>';
+  return h + '<div class="col" style="gap:6px">' + dayRows(t) + '</div><button class="ghost" data-act="closeSheet" style="width:100%;margin-top:6px">關閉</button>';
+}
+function shDay(d) {
+  return '<div class="row sb"><span class="h3">' + md(d) + ' 週' + wd(d) + '</span><button class="chip on" data-act="setDate" data-v="' + (d === today() ? '' : d) + '">' + (d === today() ? '打開今天' : '補記這天') + '</button></div>' +
+    '<div class="col" style="gap:6px;margin-top:10px">' + (dayRows(d) || '<div class="empty">這天沒有紀錄</div>') + '</div><button class="ghost" data-act="closeSheet" style="width:100%;margin-top:6px">關閉</button>';
+}
+function shErr() {
+  var errs = load('gl_errlog', []), st = S.noCardioSrv && S.outbox.some(isCOp) ? '有氧紀錄先存在手機：試算表的 Code.gs 還沒換成有氧版，換好部署後會自動補傳' : S.syncState === 'demo' ? (IS_GAS ? '示範模式：資料只存在這台手機（沒有連到試算表）' : '還沒連到試算表：請在下面輸入網址和密碼') : S.badKey ? '密碼不對，紀錄先存在手機，改好密碼後會自動補傳' : (S.outbox.length ? '有 ' + S.outbox.length + ' 筆還沒上傳到試算表，有網路時會自動補傳' : (S.syncState === 'off' ? '目前離線，紀錄先存在手機' : '全部已同步到試算表'));
+  var h = '<div class="h3">同步狀態</div><div class="hint" style="margin:2px 0 12px">' + st + '</div>';
+  if (HAS_SERVER) h += '<button class="prim" data-act="syncTap" style="height:46px;font-size:16px;margin-bottom:12px">立即同步</button>';
+  if (!IS_GAS) h += '<div class="lab" style="margin-bottom:6px">連線設定（只存在這台手機）</div>' +
+    '<label class="srch" style="margin-bottom:8px"><input id="apiUrl" placeholder="Apps Script 網址（…/exec）" value="' + esc(API.url || '') + '" autocomplete="off"></label>' +
+    '<label class="srch" style="margin-bottom:8px"><input id="apiKey" type="password" placeholder="密碼（Code.gs 裡的 APP_KEY）" value="' + esc(API.key || '') + '" autocomplete="off"></label>' +
+    '<button class="prim" data-act="apiSave" style="height:46px;font-size:16px;margin-bottom:12px">儲存並連線</button>';
+  if (errs.length) h += '<div class="lab" style="margin-bottom:6px">最近的問題紀錄（只存在這台手機）</div><div class="errlog">' + errs.map(function (e) { return '<div><b>' + esc(e.t) + '</b>（' + esc(e.v || '') + '）' + esc(e.m) + '</div>'; }).join('') + '</div><button class="ghost" data-act="clearErr" style="width:100%">清除問題紀錄</button>';
+  else h += '<div class="hint">最近沒有出錯紀錄。</div>';
+  return h + '<button class="ghost" data-act="closeSheet" style="width:100%">關閉</button>';
+}
+function sheetHtml() {
+  if (!S.sheet) return '';
+  var c = S.sheet === 'date' ? shDate() : S.sheet === 'sum' ? shSum() : S.sheet === 'err' ? shErr() : S.sheet.indexOf('day:') === 0 ? shDay(S.sheet.slice(4)) : '';
+  var anim = S.sheetAnim; S.sheetAnim = false;
+  return '<div class="dim" data-act="closeSheet"></div><div class="sheet' + (anim ? ' in' : '') + '" role="dialog" aria-modal="true"><div class="grab"></div>' + c + '</div>';
+}
+
+/* ===== 畫面：選動作和器材 ===== */
+function lastHandle(ex, eq) {
+  var best = null; S.sets.forEach(function (s) { if (s.exercise === ex && baseEq(s.equipment) === eq && (!best || s.date > best.date || (s.date === best.date && s.time > best.time))) best = s; });
+  return best ? handleOf(best.equipment) : '';
+}
+function backBtn(v) { return '<button class="back" data-act="go" data-v="' + v + '" aria-label="返回">' + sv(BACK) + '</button>'; }
+function vPick() {
+  var P = S.pick, bf = isBackfill();
+  var h = '<div class="pad"><div class="row">' + backBtn('today') + '<h1 class="h2" style="font-size:24px">' + (bf ? '補記動作 · ' + md(workDate()) : '新增動作') + '</h1></div>';
+  h += '<label class="srch">' + sv(SRCH, 18, 2) + '<input id="q" placeholder="搜尋動作，例如：臥推" value="' + esc(P.q) + '" autocomplete="off"></label>';
+  h += '<div class="row wrap">' + ['常用'].concat(PARTS.slice(0, 6)).concat(['有氧']).map(function (t) { return '<button class="chip' + (P.tab === t && !P.q ? ' on' : '') + '" data-act="tab" data-v="' + t + '">' + t + '</button>'; }).join('') + '</div>';
+  if (P.tab === '有氧' && !P.q) return vPickCardio(h);
+  var bp = P.q ? null : (P.tab !== '常用' ? P.tab : P.part);
+  if (bp && PART_M[bp]) h += '<div class="row" style="gap:12px"><span class="dkcard row" style="padding:6px 10px;gap:4px;flex:none">' + body('f', lvOf(bp), 30) + body('b', lvOf(bp), 30) + '</span><span class="hint">練「' + bp + '」會用到亮起來的地方。<br>主要＝亮藍、輔助＝淺藍</span></div>';
+  var all = allExercises(), list;
+  if (P.q) list = all.filter(function (e) { return e.name.indexOf(P.q) >= 0; });
+  else if (P.tab === '常用') {
+    list = all.map(function (e) { return { name: e.name, part: e.part, d: lastUsedEx(e.name) }; }).filter(function (e) { return e.d; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; }).slice(0, 10);
+    if (!list.length) list = ['臥推', '深蹲', '滑輪下拉', '划船', '肩推', '腿推'].map(function (n) { return { name: n, part: partOf(n) }; });
+  } else list = all.filter(function (e) { return e.part === P.tab; });
+  h += '<div class="lab">動作</div><div class="list">';
+  list.forEach(function (e) {
+    var d = lastUsedEx(e.name), on = P.ex === e.name;
+    h += '<button class="' + (on ? 'on' : '') + '" data-act="pickEx" data-v="' + esc(e.name) + '" data-p="' + esc(e.part) + '"><span>' + esc(e.name) + '</span>' + (on ? sv(CHECK, 18, 3) : (d ? '<span class="note">上次 ' + md(d) + '</span>' : '')) + '</button>';
+  });
+  if (P.q) cardioItems().filter(function (n) { return n.indexOf(P.q) >= 0; }).forEach(function (n) { h += '<button data-act="pickCardio" data-v="' + esc(n) + '"><span>' + esc(n) + ' <span class="ctag">有氧</span></span>' + (cLastUsed(n) ? '<span class="note">上次 ' + md(cLastUsed(n)) + '</span>' : '') + '</button>'; });
+  if (!list.length && !(P.q && cardioItems().some(function (n) { return n.indexOf(P.q) >= 0; }))) h += '<div class="note">找不到「' + esc(P.q) + '」，可以在下面自訂</div>';
+  if (!P.adding) h += '<button data-act="startAdd" style="justify-content:flex-start;color:var(--a);font-weight:700">' + sv(PLUS, 16) + '自訂新動作</button>';
+  h += '</div>';
+  if (P.adding) h += '<div class="addbox"><input id="newEx" placeholder="動作名稱" value="' + esc(P.q) + '"><select id="newExPart" aria-label="部位">' + PARTS.map(function (p) { return '<option' + (p === P.tab ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select><button data-act="addEx">加入</button></div>';
+  if (P.ex) {
+    var used = [];
+    S.sets.filter(function (s) { return s.exercise === P.ex; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).forEach(function (s) { var be = baseEq(s.equipment); if (used.indexOf(be) < 0) used.push(be); });
+    var chips = used.slice(0, 5);
+    if (P.eq && chips.indexOf(P.eq) < 0) chips.unshift(P.eq);
+    if (!chips.length) chips = SUGGEST_EQ.slice();
+    h += '<div class="lab">器材</div><div class="row wrap">';
+    chips.forEach(function (n) { h += '<button class="chip' + (P.eq === n ? ' on' : '') + '" data-act="pickEq" data-v="' + esc(n) + '">' + esc(n) + '</button>'; });
+    h += '<button class="chip link" data-act="go" data-v="equip">全部器材 ›</button></div>';
+    if (P.eq && HANDLE_EQ.indexOf(P.eq) >= 0) {
+      h += '<div class="lab">把手 <span style="font-weight:400">（上次紀錄按把手分開）</span></div><div class="row wrap">';
+      HANDLES.forEach(function (n) { h += '<button class="chip' + (P.handle === n ? ' on' : '') + '" data-act="pickHandle" data-v="' + esc(n) + '">' + esc(n) + '</button>'; });
+      h += '</div>';
+    }
+  }
+  h += '<div style="height:200px" aria-hidden="true"></div></div>';
+  if (P.ex && P.eq) {
+    var FE = fullEq(P.eq, P.handle);
+    var last = lastBefore(P.ex, FE, workDate()) || (function () { var ss = sessions(P.ex, FE); return ss.length ? ss[ss.length - 1] : null; })();
+    var sk = P.ex + '|' + FE, sIn = S.sheetKey !== sk; S.sheetKey = sk;
+    h += '<div class="sheet low' + (sIn ? ' in' : '') + '"><div class="grab"></div>';
+    if (last) {
+      var m = maxSet(last.sets), best = maxSet(setsOf(P.ex, FE));
+      h += '<div class="row sb" style="align-items:flex-start;margin-bottom:10px"><div style="min-width:0"><div class="eye" style="letter-spacing:.04em">上次 · ' + esc(P.ex) + ' · ' + esc(FE) + ' · ' + md(last.date) + '</div>' +
+        '<div class="n" style="font-size:30px;line-height:1.1">' + fmt(m.weight) + '<small style="font-size:14px"> ' + m.unit + ' × ' + m.reps + ' 下 · ' + last.sets.length + ' 組</small></div></div><span class="pr" style="flex:none">最高 ' + fmt(best.weight) + ' ' + best.unit + '</span></div>';
+    } else h += '<div class="eye" style="letter-spacing:.04em">' + esc(P.ex) + ' · ' + esc(FE) + '</div><div style="font-size:15px;margin:4px 0 10px">第一次做這個組合，加油！</div>';
+    h += '<button class="prim" data-act="startLog">開始記錄</button></div>';
+  }
+  return h;
+}
+
+function vPickCardio(h) {
+  var P = S.pick;
+  h += '<div class="hint">有氧直接選項目，不用再選器材。</div><div class="lab">有氧項目</div><div class="list">';
+  cardioItems().forEach(function (n) {
+    var d = cLastUsed(n), on = P.cx === n;
+    h += '<button class="' + (on ? 'on' : '') + '" data-act="pickCardio" data-v="' + esc(n) + '"><span>' + esc(n) + '</span>' + (on ? sv(CHECK, 18, 3) : (d ? '<span class="note">上次 ' + md(d) + '</span>' : '')) + '</button>';
+  });
+  if (!P.adding) h += '<button data-act="startAdd" style="justify-content:flex-start;color:var(--a);font-weight:700">' + sv(PLUS, 16) + '自訂有氧項目</button>';
+  h += '</div>';
+  if (P.adding) h += '<div class="addbox"><input id="newCx" placeholder="有氧項目名稱，例如：登山機"><button data-act="addCardio">加入</button></div>';
+  h += '<div style="height:200px" aria-hidden="true"></div></div>';
+  if (P.cx) {
+    var last = cOf(P.cx).slice(-1)[0], sk = 'c|' + P.cx, sIn = S.sheetKey !== sk; S.sheetKey = sk;
+    h += '<div class="sheet low' + (sIn ? ' in' : '') + '"><div class="grab"></div>';
+    if (last) h += '<div class="eye" style="letter-spacing:.04em">上次 · ' + esc(P.cx) + ' · ' + md(last.date) + '</div><div class="n" style="font-size:26px;line-height:1.2;margin-bottom:10px">' + (nz(last.min) ? fmt(last.min) + '<small style="font-size:14px"> 分' + (cDesc(last, true) ? ' · ' + esc(cDesc(last, true)) : '') + '</small>' : '<small style="font-size:14px">' + esc(cDesc(last) || cExtra(last) || '—') + '</small>') + '</div>';
+    else h += '<div class="eye" style="letter-spacing:.04em">' + esc(P.cx) + '</div><div style="font-size:15px;margin:4px 0 10px">第一次記這個項目，加油！</div>';
+    h += '<button class="prim" data-act="startCardio">開始記錄</button></div>';
+  }
+  return h;
+}
+
+/* ===== 畫面：全部器材（文字標籤）===== */
+function vEquip() {
+  var q = S.eqq, h = '<div class="pad"><div class="row">' + backBtn('pick') + '<h1 class="h2" style="font-size:24px">全部器材</h1></div>';
+  h += '<label class="srch">' + sv(SRCH, 18, 2) + '<input id="eqq" placeholder="搜尋器材，例如：腿推" value="' + esc(q) + '" autocomplete="off"></label>';
+  var groups = EQUIP.map(function (g) { return { name: g.name, items: g.items.map(function (i) { return i.n; }) }; });
+  var cust = customEquip().filter(function (n, i, a) { return a.indexOf(n) === i && !EQMAP[n]; }); if (cust.length) groups.unshift({ name: '我的自訂', items: cust });
+  var any = false;
+  groups.forEach(function (g) {
+    var items = g.items.filter(function (n) { return !q || n.indexOf(q) >= 0; });
+    if (!items.length) return; any = true;
+    h += '<div class="lab">' + esc(g.name) + '</div><div class="eqg">';
+    items.forEach(function (n) { h += '<button class="' + (S.pick.eq === n ? 'on' : '') + '" data-act="pickEq" data-v="' + esc(n) + '" data-back="1">' + esc(n) + '</button>'; });
+    h += '</div>';
+  });
+  if (!any) h += '<div class="hint">找不到「' + esc(q) + '」，可以在下面自訂</div>';
+  h += '<div class="lab">找不到？自訂器材</div><div class="addbox"><input id="newEq" placeholder="器材名稱，例如：XX 牌腿推機" value="' + esc(q) + '"><button data-act="addEq">加入</button></div><div style="height:24px"></div></div>';
+  return h;
+}
+
+/* ===== 畫面：記錄每一組 ===== */
+function logInit(ex, eq, part) {
+  var t = workDate(), mine = setsOf(ex, eq).filter(function (s) { return s.date === t; }).sort(function (a, b) { return a.setNo - b.setNo; });
+  var last = lastBefore(ex, eq, t), base = mine.length ? mine[mine.length - 1] : (last ? last.sets[0] : null);
+  S.log = { ex: ex, eq: eq, part: part || partOf(ex), unit: base ? base.unit : 'kg', w: base ? String(base.weight) : '', r: base ? String(base.reps) : '' };
+  S.confirmId = null;
+}
+/* 「照上次」：上次同一組（第 n 組）；上次沒那麼多組就用上次最後一組 */
+function lastFor(no) {
+  var L = S.log, last = lastBefore(L.ex, L.eq, workDate());
+  if (!last) return null;
+  return last.sets[no - 1] || last.sets[last.sets.length - 1];
+}
+function todaySetsOfLog() { var L = S.log, t = workDate(); return setsOf(L.ex, L.eq).filter(function (s) { return s.date === t; }).sort(function (a, b) { return a.setNo - b.setNo; }); }
+function stepper(f, label, val, hint, mode) {
+  return '<div class="stw"><label class="lab" for="' + f + '" id="lab_' + f + '">' + label + '</label><div class="stp"><button type="button" data-hold="' + f + '" data-d="-1" aria-label="減少">−</button>' +
+    '<input id="' + f + '" inputmode="' + mode + '" value="' + esc(val) + '" placeholder="0" autocomplete="off"><button type="button" data-hold="' + f + '" data-d="1" aria-label="增加">+</button></div><div class="h" id="h_' + f + '">' + hint + '</div></div>';
+}
+function wHint() { var L = S.log, step = L.unit === 'lb' ? 5 : 2.5, wv = parseFloat(L.w); return '每次 ± ' + step + (isNaN(wv) ? '' : ' · ≈ ' + fmt(L.unit === 'kg' ? wv / 0.45359237 : wv * 0.45359237) + ' ' + (L.unit === 'kg' ? 'lb' : 'kg')); }
+function vLog() {
+  var L = S.log, t = workDate(), mine = todaySetsOfLog();
+  var last = lastBefore(L.ex, L.eq, t), pm = priorMax(L.ex, L.eq, t), PM = PART_M[L.part];
+  var h = '<div class="pad" style="gap:10px"><div class="row">' + backBtn('today') + '<h1 style="font-size:22px;font-weight:900;margin:0;line-height:1.2">' + esc(L.ex) + '</h1></div>';
+  var lastTxt = '還沒有上次的紀錄，這次記下來，下次就會在這裡看到';
+  if (last) {
+    var d = daysAgo(last.date) - daysAgo(t), mixed = last.sets.some(function (s) { return s.unit !== last.sets[0].unit; });
+    lastTxt = '上次 ' + md(last.date) + '（' + (d === 1 ? (isBackfill() ? '前一天' : '昨天') : d + ' 天前') + '）· ' + last.sets.map(function (s) { return fmt(s.weight) + (mixed ? s.unit : '') + '×' + s.reps; }).join(' · ') + (mixed ? '' : ' ' + last.sets[0].unit);
+  }
+  h += '<div class="dkcard row" style="padding:8px 14px 8px 8px;gap:12px">' + body(bodyView(L.part), lvOf(L.part), 34) + '<div class="col" style="flex:1;gap:6px;font-size:13px">' +
+    (PM ? '<span class="row" style="gap:8px"><i style="width:10px;height:10px;border-radius:3px;background:var(--b3);flex:none"></i>主要：' + L.part + '</span><span class="row mu" style="gap:8px"><i style="width:10px;height:10px;border-radius:3px;background:var(--b2);flex:none"></i>輔助：' + PART_SUB[L.part] + '</span>' : '<span>部位：' + esc(L.part) + '</span>') +
+    '<span class="mu" style="font-size:12px;border-top:1px solid var(--db);padding-top:6px">' + lastTxt + '</span></div></div>';
+  h += '<div class="row wrap">' + normEq(L.eq).split(HSEP).map(function (e) { return '<span class="chip on" style="font-size:12px;display:inline-flex;align-items:center">' + esc(e) + '</span>'; }).join('') + '<button class="chip" style="font-size:12px" data-act="changeEq">換器材</button></div>';
+  h += '<div class="row sb lab"><span>' + (isBackfill() ? md(t) + '（補記）' : '今天') + '</span><span>' + (mine.length ? '點一組修改 · 左滑刪除 · 右滑複製' : '') + '</span></div>';
+  if (!mine.length) h += '<div class="hint">還沒有組數，在下面輸入第一組。</div>';
+  else {
+    h += '<div class="sets">';
+    mine.forEach(function (s, i) {
+      var pr = isPR(s, mine, pm), ls = last ? (last.sets[i] || last.sets[last.sets.length - 1]) : null;
+      var tag = pr ? '<span class="pr dk">新紀錄 PR</span>' : (ls ? trendTag(s, [ls]) : '');
+      h += '<div class="setw"><div class="bgL" aria-hidden="true">複製</div><div class="bgR" aria-hidden="true">刪除</div><button class="set' + (pr ? ' prset' : '') + (L.editId === s.id ? ' ed' : '') + (S.justSaved === s.id ? ' new' : '') + '" data-act="editSet" data-v="' + s.id + '" data-sw="' + s.id + '" aria-label="第 ' + (i + 1) + ' 組 ' + fmt(s.weight) + ' ' + s.unit + ' ' + s.reps + ' 下，點一下修改">' +
+        '<span class="n" style="font-size:18px;width:18px;opacity:.7">' + (i + 1) + '</span><span class="n" style="font-size:28px;flex:1">' + fmt(s.weight) + '<small style="font-size:14px"> ' + s.unit + ' ×' + s.reps + '</small></span>' + tag + '</button></div>';
+    });
+    h += '</div>';
+  }
+  h += '<div style="height:330px" aria-hidden="true"></div></div>';
+  var editing = L.editId ? mine.filter(function (s) { return s.id === L.editId; })[0] : null; if (!editing) L.editId = null;
+  var no = editing ? editing.setNo : mine.length + 1, lf = editing ? null : lastFor(no);
+  h += '<div class="panel"><div class="row sb"><div class="row" style="gap:8px"><span style="font-size:15px;font-weight:900;' + (editing ? 'color:var(--a)' : '') + '">' + (editing ? '修改第 ' + no + ' 組' : '第 ' + no + ' 組') + '</span>' +
+    (lf ? '<button class="fill" data-act="fillLast">' + sv(UNDO, 13, 2.4) + '照上次 ' + fmt(lf.weight) + (lf.unit !== L.unit ? ' ' + lf.unit : '') + ' × ' + lf.reps + '</button>' : '') + '</div>' +
+    '<div class="seg" role="group" aria-label="重量單位"><span class="knob" style="transform:translateX(' + (L.unit === 'kg' ? 0 : 100) + '%)"></span><button class="' + (L.unit === 'kg' ? 'on' : '') + '" data-act="unit" data-v="kg">kg</button><button class="' + (L.unit === 'lb' ? 'on' : '') + '" data-act="unit" data-v="lb">lb</button></div></div>';
+  h += '<div class="row" style="gap:12px;align-items:flex-start">' + stepper('w', '重量（' + L.unit + '）', L.w, wHint(), 'decimal') + stepper('r', '次數', L.r, lf ? '上次 ' + lf.reps + ' 下' : '', 'numeric') + '</div>';
+  if (editing) h += '<button class="prim" data-act="saveEdit">儲存修改</button><div class="row sb"><button class="ghost" data-act="cancelEdit">取消修改</button><button class="ghost red" data-act="delEdit">刪除這組</button></div></div>';
+  else h += '<button class="prim" data-act="addSet">存這一組</button><button class="ghost" data-act="go" data-v="today">這個動作做完了</button></div>';
+  return h;
+}
+
+/* ===== 畫面：歷史（週曆＋肌肉熱度）===== */
+function partDays() {
+  var last = {}; S.sets.forEach(function (s) { var p = partOfSet(s); if (!last[p] || s.date > last[p]) last[p] = s.date; });
+  return last;
+}
+function vHistory() {
+  var wk = S.histWeek || 0, mon = weekMon(wk), sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  var byDate = {}; S.sets.forEach(function (s) { (byDate[s.date] = byDate[s.date] || []).push(s); });
+  var cnt = 0, vol = 0, cols = '', partSets = {}, partDaysWk = {}, td = today();
+  for (var i = 0; i < 7; i++) {
+    var d = new Date(mon); d.setDate(mon.getDate() + i); var k = ymd(d), list = byDate[k] || [], parts = [];
+    list.forEach(function (s) { var p = partOfSet(s); partSets[p] = (partSets[p] || 0) + 1; if (parts.indexOf(p) < 0) parts.push(p); });
+    parts.forEach(function (p) { partDaysWk[p] = (partDaysWk[p] || 0) + 1; });
+    var hasC = S.cardio.some(function (c) { return c.date === k; });
+    if (hasC) parts.push('有氧');
+    if (list.length || hasC) cnt++;
+    if (list.length) vol += dayVol(list);
+    var fut = k > td;
+    cols += '<button class="' + (k === td ? 'td' : '') + '" data-act="' + (parts.length ? 'day' : 'setDate') + '" data-v="' + (parts.length ? k : (k === td ? '' : k)) + '"' + (fut ? ' disabled' : '') + ' aria-label="' + md(k) + (parts.length ? ' 練了' + parts.join('、') : (fut ? '' : ' 補記這天')) + '">' +
+      '<span style="font-size:10px;opacity:.7">' + '一二三四五六日'[i] + '</span><span class="n" style="font-size:20px;line-height:1">' + d.getDate() + '</span>' +
+      (parts.length ? '<span class="pt">' + parts[0] + (parts.length > 1 ? '+' : '') + '</span>' : (fut ? '' : '<span style="font-size:12px;opacity:.5">＋</span>')) + '</button>';
+  }
+  var title = wk === 0 ? '本週' : (wk === -1 ? '上週' : md(ymd(mon)) + ' 那週');
+  var lv = merge(Object.keys(partSets).map(function (p) { var n = partSets[p]; return lvOf(p, n >= 12 ? 3 : (n >= 6 ? 2 : 1)); }));
+  var pd = partDays();
+  if (!S.histSel) { var worst = '胸', wn = -1; PARTS.slice(0, 6).forEach(function (p) { var n = pd[p] ? daysAgo(pd[p]) : 999; if (n > wn) { wn = n; worst = p; } }); S.histSel = worst; }
+  var sel = S.histSel;
+  var h = '<div class="pad"><div class="row sb"><button class="back" data-act="wk" data-v="-1" aria-label="上一週">' + sv(BACK) + '</button><span class="eye">' + title + ' · ' + md(ymd(mon)) + ' – ' + md(ymd(sun)) + '</span><button class="back" data-act="wk" data-v="1" aria-label="下一週"' + (wk >= 0 ? ' disabled' : '') + '>' + sv(FWD) + '</button></div>';
+  h += '<div class="wk">' + cols + '</div><div class="hint" style="font-size:11px;margin-top:-4px">點有標籤的日子看當天紀錄，點「＋」補記那天</div>';
+  h += '<div class="row sb" style="align-items:baseline"><h1 class="h2" style="font-size:24px">' + title + '練了哪裡</h1><span class="hint" style="flex:none">' + cnt + ' 天 · ' + fmt(vol / 1000) + ' 噸</span></div>';
+  h += '<div class="dkcard" style="padding:14px 10px 12px;display:flex;flex-direction:column;gap:8px"><div class="row mu" style="justify-content:space-around;font-size:11px;font-weight:700"><span>正面</span><span>背面 · 點肌肉看部位</span></div>' +
+    '<div class="row" style="justify-content:space-around">' + body('f', lv, 110, { sel: sel, tap: 1 }) + body('b', lv, 110, { sel: sel, tap: 1 }) + '</div>' +
+    '<div class="row legend mu" style="justify-content:center;gap:6px;font-size:11px">' + [['db', '0'], ['b1', '少'], ['b2', '中'], ['b3', '多（組數）']].map(function (x) { return '<i style="background:var(--' + x[0] + ')"></i>' + x[1]; }).join('<span style="width:4px"></span>') + '</div></div>';
+  /* 距離上次練（點一下看部位） */
+  h += '<div class="row wrap">' + PARTS.slice(0, 6).map(function (p) {
+    var n = pd[p] ? daysAgo(pd[p]) : null, late = n == null || n >= 7;
+    return '<button class="chip' + (p === sel ? ' on' : '') + '" data-act="muscle" data-v="' + p + '">' + p + ' <span style="' + (late && p !== sel ? 'color:var(--dg)' : 'opacity:.75') + '">' + (n == null ? '還沒練' : (n === 0 ? '今天' : n + ' 天')) + '</span></button>';
+  }).join('') + '</div>';
+  /* 部位細節 */
+  var combos = {};
+  S.sets.forEach(function (s) { if (partOfSet(s) !== sel) return; var k = keyOf(s.exercise, s.equipment); combos[k] = combos[k] || {}; combos[k][s.date] = 1; });
+  var top = Object.keys(combos).sort(function (a, b) { return Object.keys(combos[b]).length - Object.keys(combos[a]).length; }).slice(0, 2).map(function (k) { var pp = k.split('｜'), ss = sessions(pp[0], pp[1]), m = maxSet(ss[ss.length - 1].sets); return esc(pp[0]) + ' ' + fmt(m.weight) + ' ' + m.unit; });
+  var ws = partSets[sel] || 0, ld = pd[sel];
+  h += '<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;animation:inF .25s"><div class="row sb"><span style="font-size:22px;font-weight:900">' + sel + '</span>' + (!ws ? '<span class="pr" style="font-size:12px;border-radius:99px;transform:none">' + title + '還沒練</span>' : '') + '</div>' +
+    '<div class="row" style="gap:18px">' + [[title + '組數', ws], ['練了', (partDaysWk[sel] || 0) + ' 天'], ['上次', ld ? md(ld) : '—']].map(function (x) { return '<div class="col"><span class="lab" style="font-size:11px">' + x[0] + '</span><span class="n" style="font-size:28px;line-height:1">' + x[1] + '</span></div>'; }).join('') + '</div>' +
+    '<div style="font-size:13px">' + (top.length ? '常做：' + top.join(' · ') : '還沒有' + sel + '的紀錄') + '</div><button class="prim" data-act="newEx" data-p="' + sel + '" style="height:46px;font-size:16px">' + (isBackfill() ? '補記' + sel + '到 ' + md(workDate()) : '今天練' + sel) + '</button></div>';
+  return h + '</div>';
+}
+
+/* ===== 畫面：進步曲線 ===== */
+function combos() {
+  var last = {}; S.sets.forEach(function (s) { var k = keyOf(s.exercise, s.equipment); if (!last[k] || s.date > last[k]) last[k] = s.date; });
+  return Object.keys(last).sort(function (a, b) { return last[a] < last[b] ? 1 : -1; });
+}
+function chart(points, unit, anim) {
+  var W = 340, H = 200, L = 6, Rr = 40, T = 14, B = 170;
+  if (!points.length) return '';
+  var vals = points.map(function (p) { return p.v; }), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  if (hi === lo) { lo = lo * 0.9; hi = hi * 1.1 || 1; }
+  var span = hi - lo, stepRaw = span / 3, mag = Math.pow(10, Math.floor(Math.log10(stepRaw))), st = [1, 2, 2.5, 5, 10].map(function (x) { return x * mag; }).filter(function (x) { return x >= stepRaw; })[0];
+  lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st; if (hi === lo) hi = lo + st;
+  var y = function (v) { return B - (v - lo) / (hi - lo) * (B - T); };
+  var x = function (i) { return points.length === 1 ? (L + W - Rr) / 2 : L + 4 + i * (W - Rr - L - 8) / (points.length - 1); };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="進步曲線">';
+  for (var v = lo; v <= hi + 1e-9; v += st) s += '<line x1="' + L + '" x2="' + (W - Rr + 6) + '" y1="' + y(v) + '" y2="' + y(v) + '" style="stroke:var(--line)"/><text x="' + W + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" style="fill:var(--mu)">' + fmt(v) + '</text>';
+  var pts = points.map(function (p, i) { return x(i).toFixed(1) + ',' + y(p.v).toFixed(1); });
+  if (points.length > 1) s += '<path d="M' + pts.join(' L') + ' L' + x(points.length - 1).toFixed(1) + ',' + B + ' L' + x(0).toFixed(1) + ',' + B + 'Z" style="fill:var(--a);opacity:.1"/><polyline' + (anim ? ' class="ln"' : '') + ' points="' + pts.join(' ') + '" fill="none" style="stroke:var(--a)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  points.forEach(function (p, i) { var last = i === points.length - 1; s += '<circle cx="' + x(i) + '" cy="' + y(p.v) + '" r="' + (last ? 6 : 3.5) + '" style="fill:' + (last ? 'var(--y)' : 'var(--a)') + ';stroke:var(--bg)" stroke-width="2"/>'; });
+  var lab = [0, Math.floor((points.length - 1) / 2), points.length - 1].filter(function (v, i, a) { return a.indexOf(v) === i; });
+  lab.forEach(function (i) { var anchor = points.length === 1 ? 'middle' : (i === 0 ? 'start' : (i === points.length - 1 ? 'end' : 'middle')); s += '<text x="' + x(i) + '" y="192" text-anchor="' + anchor + '" font-size="11" style="fill:var(--mu)">' + md(points[i].d) + '</text>'; });
+  return s + '</svg>';
+}
+function weekStats() {
+  var from = ymd(weekMon(0)), days = {}, vol = 0;
+  S.sets.forEach(function (s) { if (s.date >= from && s.date <= today()) { days[s.date] = 1; vol += kg(s) * s.reps; } });
+  var pd = partDays(), worst = null, wn = -1;
+  PARTS.slice(0, 6).forEach(function (p) { if (pd[p]) { var n = daysAgo(pd[p]); if (n > wn) { wn = n; worst = p; } } });
+  return { days: Object.keys(days).length, vol: vol, worst: worst, wn: wn };
+}
+function segH(act, a, b, cur) {
+  return '<div class="seg" role="group"><span class="knob" style="transform:translateX(' + (cur === a[0] ? 0 : 100) + '%)"></span><button class="' + (cur === a[0] ? 'on' : '') + '" data-act="' + act + '" data-v="' + a[0] + '">' + a[1] + '</button><button class="' + (cur === b[0] ? 'on' : '') + '" data-act="' + act + '" data-v="' + b[0] + '">' + b[1] + '</button></div>';
+}
+function vProgress(anim) {
+  var cs = combos(), P = S.prog, isC = P.kind === 'c';
+  var h = '<div class="pad"><div class="row sb" style="align-items:flex-end"><div class="col"><span class="eye">' + (isC ? '有氧每週加總' : '每個動作＋器材分開算') + '</span><h1 class="h2">進步</h1></div>' + segH('pkind', ['w', '重訓'], ['c', '有氧'], P.kind) + '</div>';
+  if (isC) return vProgressCardio(h, anim);
+  if (!cs.length) return h + '<div class="empty">記錄幾次之後，這裡會畫出每個動作的進步曲線。</div></div>';
+  if (!P.key || cs.indexOf(P.key) < 0) P.key = cs[0];
+  var parts = P.key.split('｜'), ss = sessions(parts[0], parts[1]), u = P.unit;
+  var all = []; ss.forEach(function (x) { all = all.concat(x.sets); });
+  var best = maxSet(all), first = maxSet(ss[0].sets);
+  var pts = ss.slice(-20).map(function (x) {
+    var v = P.mode === 'max' ? toUnit(kg(maxSet(x.sets)), u) : x.sets.reduce(function (a, s) { return a + toUnit(kg(s), u) * s.reps; }, 0);
+    return { d: x.date, v: Math.round(v * 10) / 10 };
+  });
+  var cur = pts[pts.length - 1].v, ch = Math.round((cur - pts[0].v) * 10) / 10;
+  var chTag = ss.length < 2 ? '' : (Math.abs(ch) < 0.05 ? '<span class="tr same">＝ 持平</span>' : '<span class="tr ' + (ch > 0 ? 'up' : 'down') + '" style="font-size:12px">' + (ch > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(ch)) + ' ' + u + '</span>');
+  h += '<div class="card" style="padding:14px"><div class="row sb" style="align-items:flex-start"><div style="min-width:0"><div class="mu" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(parts[0]) + ' · ' + esc(parts[1]) + '</div><div class="mu" style="font-size:12px">' + (P.mode === 'max' ? '每次最重一組' : '每次總訓練量') + '</div>' +
+    '<div class="row" style="align-items:baseline;gap:8px"><span class="n" style="font-size:38px;line-height:1.1">' + fmt(cur) + '<small style="font-size:15px"> ' + u + '</small></span>' + chTag + '</div></div>' +
+    '<div class="col" style="gap:6px;align-items:flex-end;flex:none">' + segH('pmode', ['max', '重量'], ['vol', '總量'], P.mode) + segH('punit', ['kg', 'kg'], ['lb', 'lb'], u) + '</div></div>' +
+    '<div style="margin-top:8px">' + chart(pts, u, anim) + '</div><div class="mu" style="font-size:12px">最重 ' + fmt(toUnit(kg(best), u)) + ' ' + u + '（' + md(best.date) + ' × ' + best.reps + ' 下）· 共 ' + ss.length + ' 次 · 從 ' + fmt(toUnit(kg(first), u)) + ' ' + u + ' 開始</div></div>';
+  var w = weekStats();
+  h += '<div class="stats" style="border-bottom:0">' + [['本週次數', w.days + ' 天'], ['本週總量', fmt(w.vol / 1000) + ' 噸'], ['最久沒練', w.worst ? w.worst + ' ' + (w.wn === 0 ? '今天' : w.wn + ' 天') : '—']].map(function (x, i) { return '<div><span class="lab" style="font-size:11px">' + x[0] + '</span><span class="n" style="font-size:24px;' + (i === 2 && w.wn >= 7 ? 'color:var(--dg)' : '') + '">' + x[1] + '</span></div>'; }).join('') + '</div>';
+  /* ④ 分類＋搜尋 */
+  var info = cs.map(function (k) { var pp = k.split('｜'), ss2 = sessions(pp[0], pp[1]), lm = maxSet(ss2[ss2.length - 1].sets); return { k: k, ex: pp[0], eq: pp[1], lm: lm, part: partOfSet(lm) }; });
+  var pq = (P.q || '').trim(), list;
+  if (pq) list = info.filter(function (x) { return x.ex.indexOf(pq) >= 0 || x.eq.indexOf(pq) >= 0; });
+  else if (P.part === '常用') list = info.slice(0, P.more ? info.length : 8);
+  else list = info.filter(function (x) { return x.part === P.part; });
+  h += '<label class="srch">' + sv(SRCH, 18, 2) + '<input id="pq" placeholder="搜尋動作或器材" value="' + esc(P.q || '') + '" autocomplete="off"></label>';
+  h += '<div class="row wrap">' + ['常用'].concat(PARTS.slice(0, 6)).map(function (t) { return '<button class="chip' + (P.part === t && !pq ? ' on' : '') + '" data-act="ppart" data-v="' + t + '">' + t + '</button>'; }).join('') + '</div>';
+  h += '<div class="row sb lab"><span>選動作</span><span>' + (pq ? '搜尋「' + esc(pq) + '」' : P.part) + ' · ' + list.length + ' 個</span></div><div class="col" style="gap:6px">';
+  if (!list.length) h += '<div class="hint">' + (pq ? '找不到「' + esc(pq) + '」' : '還沒有練過' + P.part + '的動作') + '</div>';
+  list.forEach(function (x) {
+    h += '<button class="cmb' + (x.k === P.key ? ' on' : '') + '" data-act="pcombo" data-v="' + esc(x.k) + '"><span class="col" style="flex:1;min-width:0"><span style="font-weight:700">' + esc(x.ex) + '</span><span class="mu" style="font-size:12px">' + esc(x.eq) + '</span></span><span class="n" style="font-size:20px;flex:none">' + fmt(x.lm.weight) + ' ' + x.lm.unit + '</span></button>';
+  });
+  h += '</div>';
+  if (!pq && P.part === '常用' && info.length > 8 && !P.more) h += '<button class="ghost" style="color:var(--a);font-weight:700" data-act="pmore">顯示全部 ' + info.length + ' 個</button>';
+  h += '<div class="lab">最近 6 次</div><div class="list">';
+  ss.slice(-6).reverse().forEach(function (x) { h += '<div><span class="mu" style="font-size:13px;flex:none">' + md(x.date) + '</span><span style="text-align:right;font-size:14px;font-weight:700">' + x.sets.map(function (s) { return fmt(s.weight) + '×' + s.reps; }).join(' · ') + ' <small class="mu">' + x.sets[0].unit + '</small></span></div>'; });
+  return h + '</div><div style="height:12px"></div></div>';
+}
+
+/* ===== 畫面：lb / kg 換算 ===== */
+var LB = 0.45359237;
+var QUICK = [{ v: 45, u: 'lb', l: '45 lb 槓片' }, { v: 35, u: 'lb', l: '35 lb' }, { v: 25, u: 'lb', l: '25 lb' }, { v: 10, u: 'lb', l: '10 lb' }, { v: 20, u: 'kg', l: '20 kg 槓' }, { v: 10, u: 'kg', l: '10 kg' }];
+function conv(v, from) { return from === 'lb' ? v * LB : v / LB; }
+function r2(n) { var x = Math.round(n * 100) / 100; return String(x); }
+function vCalc() {
+  var C = S.calc, u = C.unit, o = u === 'lb' ? 'kg' : 'lb', cur = parseFloat(C.input) || 0;
+  var h = '<div class="pad"><span class="eye">磅 LB ↔ 公斤 KG' + (C.sum ? ' · 加總模式' : '') + '</span><h1 class="h2">換算</h1>';
+  h += '<div class="dkcard" style="padding:14px 16px;display:flex;flex-direction:column;gap:4px"><div class="row sb"><span class="lab">' + (C.sum ? '這一片' : '輸入') + '</span>' +
+    '<div class="seg bg" role="group" aria-label="輸入單位"><span class="knob" style="transform:translateX(' + (u === 'lb' ? 0 : 100) + '%)"></span><button class="' + (u === 'lb' ? 'on' : '') + '" data-act="cunit" data-v="lb">lb</button><button class="' + (u === 'kg' ? 'on' : '') + '" data-act="cunit" data-v="kg">kg</button></div></div>' +
+    '<div class="n" style="font-size:52px;line-height:1.05" aria-live="polite">' + (C.input || '0') + '<small style="font-size:18px"> ' + u + '</small></div>';
+  if (C.sum) {
+    var tkg = 0; C.items.forEach(function (it) { tkg += it.u === 'kg' ? it.v : it.v * LB; });
+    h += '<div style="height:1px;background:var(--db);margin:4px 0"></div><div class="row sb"><span class="lab">已加入 ' + C.items.length + ' 項</span><button class="ghost" style="color:var(--a);padding:4px" data-act="cclear">全部清除</button></div>';
+    h += '<div class="row wrap">' + (C.items.length ? C.items.map(function (it, i) { return '<button class="chip" style="background:var(--bg)" data-act="cdel" data-v="' + i + '" aria-label="移除 ' + it.v + ' ' + it.u + '">' + r2(it.v) + ' ' + it.u + ' ✕</button>'; }).join('') : '<span class="hint" style="font-size:12px">輸入數字後按「＋ 加入」，或點下面的快捷鍵</span>') + '</div>';
+    h += '<div class="row sb" style="align-items:baseline"><span class="lab">總重</span><span class="n" style="font-size:46px;color:var(--a)">' + r2(tkg) + '<small style="font-size:16px"> kg</small></span></div><div class="n mu" style="text-align:right;font-size:22px">= ' + r2(tkg / LB) + ' lb</div>';
+  } else {
+    h += '<div class="lab" style="margin-top:4px">等於</div><div class="n" style="font-size:52px;line-height:1.05;color:var(--a)">' + r2(conv(cur, u)) + '<small style="font-size:18px"> ' + o + '</small></div>';
+  }
+  h += '</div><div class="row wrap">' + QUICK.map(function (q, i) { return '<button class="chip" data-act="cquick" data-v="' + i + '">' + q.l + '</button>'; }).join('') +
+    '<button class="chip' + (C.sum ? ' on' : '') + '" data-act="csum">' + (C.sum ? '✓ 加總模式' : '＋ 加總模式') + '</button></div>';
+  h += '<div class="kp">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0'].map(function (k) { return '<button data-act="ckey" data-v="' + k + '">' + k + '</button>'; }).join('') +
+    '<button class="fn" data-act="cback" aria-label="刪除一位">' + sv('<path d="M9 5h11v14H9l-6-7zM13 9.5l5 5M18 9.5l-5 5"/>', 24, 1.8) + '</button>' +
+    (C.sum ? '<button class="fn" data-act="cac">清除</button><button class="add" data-act="cadd" style="grid-column:span 2">＋ 加入</button>' : '') + '</div>';
+  return h + '</div>';
+}
+
+/* ===== 主程式 ===== */
+function nav() {
+  var v = S.view;
+  function t(k, lab, icn) { return '<button class="t' + (v === k ? ' on' : '') + '" data-act="go" data-v="' + k + '"' + (v === k ? ' aria-current="page"' : '') + '>' + ic(icn) + lab + '</button>'; }
+  return '<nav class="nav" aria-label="主選單">' + t('today', '今天', 'today') + t('history', '歷史', 'hist') +
+    '<button class="plus" data-act="newEx" aria-label="' + (isBackfill() ? '補記動作到 ' + md(workDate()) : '新增動作') + '">' + sv(PLUS, 26, 3) + '</button>' +
+    t('progress', '進步', 'prog') + t('calc', '換算', 'calc') + '</nav>';
+}
+var TABS = ['today', 'history', 'progress', 'calc'], LEVEL = { today: 0, history: 0, progress: 0, calc: 0, pick: 1, equip: 2, log: 3, clog: 3 };
+function setMeta() { var m = document.getElementById('themeColor'); if (m) m.setAttribute('content', S.dark ? '#0b1020' : '#ffffff'); try { if (window.GymAndroid) GymAndroid.setDark(!!S.dark); } catch (e) {} }
+function renderInner(anim, from) {
+  var app = document.getElementById('app'), v = S.view, ae = document.activeElement, focusId = ae && ae.id, pos = null;
+  if (focusId && ae.selectionStart != null) { try { pos = ae.selectionStart; } catch (e) {} }
+  if ((v === 'log' && !S.log) || (v === 'clog' && !S.clog)) v = S.view = 'today';
+  var html = v === 'today' ? vToday() : v === 'pick' ? vPick() : v === 'equip' ? vEquip() : v === 'log' ? vLog() : v === 'clog' ? vCLog() : v === 'history' ? vHistory() : v === 'calc' ? vCalc() : vProgress(anim === 'tab');
+  var withNav = TABS.indexOf(v) >= 0;
+  var cls = anim === 'tab' ? (TABS.indexOf(from) >= 0 && TABS.indexOf(from) > TABS.indexOf(v) ? 'a-back' : (TABS.indexOf(from) >= 0 && from !== v ? 'a-fwd' : 'a-tab')) : (anim === 'fwd' ? (v === 'pick' ? 'a-up' : 'a-fwd') : (anim === 'back' ? 'a-back' : ''));
+  app.innerHTML = '<main class="screen' + (withNav ? '' : ' no-nav') + (cls ? ' ' + cls : '') + '">' + html + '</main>' + (withNav ? nav() : '') + sheetHtml();
+  if (anim === 'tab' && from !== v) { var on = app.querySelector('nav.nav .t.on'); if (on) on.classList.add('hop'); }
+  if (focusId && (focusId === 'q' || focusId === 'eqq' || focusId === 'pq')) { var el = document.getElementById(focusId); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+}
+/* ② 畫面出錯時自動退回今天頁，不讓整個畫面卡住 */
+function render(anim, from) {
+  try { renderInner(anim, from); }
+  catch (e) {
+    logErr('畫面出錯（' + S.view + '）：' + (e && e.message || e));
+    if (render.failing) return;
+    render.failing = true;
+    try { S.view = 'today'; S.sheet = null; renderInner('tab'); toast('剛剛畫面出錯，已回到今天頁'); }
+    catch (e2) {
+      logErr('退回今天頁也失敗：' + (e2 && e2.message || e2));
+      document.getElementById('app').innerHTML = '<div class="pad"><div class="empty">畫面出錯了，請重新整理頁面。</div><button class="prim" onclick="location.reload()">重新整理</button></div>';
+    }
+    render.failing = false;
+  }
+}
+/* 背景同步回來時：使用者正在按或正在輸入就先不重畫，避免按鈕被換掉、輸入被清掉 */
+var pointerDown = false, dirty = false;
+function softRender() {
+  var a = document.activeElement;
+  if (pointerDown || hold || sw || (a && (a.tagName === 'INPUT' || a.tagName === 'SELECT'))) { dirty = true; renderSync(); return; }
+  dirty = false; readLogInputs(); render();
+}
+document.addEventListener('pointerdown', function () { pointerDown = true; }, true);
+['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { pointerDown = false; if (dirty) setTimeout(softRender, 350); }, true); });
+document.addEventListener('focusout', function () { if (dirty) setTimeout(softRender, 350); });
+function go(v, p) {
+  var from = S.view, dir = from === v ? '' : (TABS.indexOf(from) >= 0 && TABS.indexOf(v) >= 0 ? 'tab' : (LEVEL[v] > LEVEL[from] ? 'fwd' : 'back'));
+  S.view = v; S.sheet = null; render(dir, from); window.scrollTo(0, 0);
+}
+function openSheet(v) { S.sheet = v; S.sheetAnim = true; render(); }
+/* APK 的返回鍵：先關彈出視窗，再回今天頁；回傳 true＝網頁處理了 */
+window.gymBack = function () {
+  if (S.sheet) { S.sheet = null; render(); return true; }
+  if (S.view !== 'today') { go('today'); return true; }
+  return false;
+};
+function setTheme(dark, btn) {
+  S.dark = dark; try { localStorage.setItem('gl_dark', dark ? '1' : '0'); } catch (e) {}
+  var r = document.documentElement; r.classList.add('fading'); r.classList.toggle('dark', dark); setMeta();
+  if (btn) { btn.innerHTML = dark ? SUN : MOON; btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin'); }
+  setTimeout(function () { r.classList.remove('fading'); }, 450);
+}
+function confetti(el) {
+  if (!el || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var r = el.getBoundingClientRect(), cols = ['#ffd60a', '#2f6bff', '#14213d', '#ffd60a'];
+  for (var i = 0; i < 34; i++) {
+    var c = document.createElement('i'); c.className = 'cf';
+    c.style.left = (r.left + r.width * Math.random()) + 'px'; c.style.top = (r.top + r.height / 2) + 'px'; c.style.background = cols[i % 4];
+    c.style.setProperty('--x', (Math.random() * 160 - 80) + 'px'); c.style.setProperty('--yy', (-60 - Math.random() * 120) + 'px'); c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    c.style.animationDelay = (Math.random() * 0.15) + 's';
+    document.body.appendChild(c); (function (c) { setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 1500); })(c);
+  }
+}
+
+/* ===== 長按 ＋／− 連續加減（越按越快）===== */
+var hold = null;
+function stepOnce(f, d) {
+  if (CSTEP[f]) { cStep(f, d); return; }
+  if (!S.log) return;
+  var inp = document.getElementById(f); if (inp) S.log[f] = inp.value;
+  var step = f === 'w' ? (S.log.unit === 'lb' ? 5 : 2.5) : 1, v = Math.max(0, (parseFloat(S.log[f]) || 0) + d * step);
+  S.log[f] = String(Math.round(v * 100) / 100); if (inp) inp.value = S.log[f];
+  if (f === 'w') updateUnitBits();
+}
+function endHold() { if (!hold) return; clearTimeout(hold.t); if (hold.b) hold.b.classList.remove('hold'); hold = null; }
+document.addEventListener('pointerdown', function (e) {
+  var b = e.target.closest && e.target.closest('[data-hold]'); if (!b) return;
+  e.preventDefault(); endHold();
+  var f = b.dataset.hold, d = +b.dataset.d, n = 0, delay = 380;
+  stepOnce(f, d); vibrate(5); b.classList.add('hold');
+  hold = { b: b, t: 0 };
+  var tick = function () { if (!hold || ++n > 300 || !document.body.contains(b)) { endHold(); return; } stepOnce(f, d); delay = Math.max(55, delay * 0.8); hold.t = setTimeout(tick, delay); };
+  hold.t = setTimeout(tick, 420);
+});
+['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(function (t) { (t === 'blur' ? window : document).addEventListener(t, function (e) { if (t !== 'pointerleave' || (hold && e.target === hold.b)) endHold(); }, true); });
+
+/* ===== 已存的組：左滑刪除（可復原）、右滑複製 ===== */
+var sw = null, swipedAt = 0;
+document.addEventListener('pointerdown', function (e) { var r = e.target.closest && e.target.closest('[data-sw]'); if (!r) return; sw = { r: r, x: e.clientX, y: e.clientY, dx: 0, id: r.dataset.sw, on: false }; });
+document.addEventListener('pointermove', function (e) {
+  if (!sw) return;
+  var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.on) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) sw.on = true; else { if (Math.abs(dy) > 12) sw = null; return; } }
+  sw.dx = dx; sw.r.style.transition = 'none'; sw.r.style.transform = 'translateX(' + Math.max(-140, Math.min(140, dx)) + 'px)';
+});
+document.addEventListener('pointerup', function () {
+  if (!sw) return; var s = sw; sw = null; s.r.style.transition = '';
+  if (!s.on) return;
+  swipedAt = Date.now();
+  var isC = S.cardio.some(function (c) { return c.id === s.id; });
+  if (s.dx < -90) { s.r.style.transform = 'translateX(-110%)'; vibrate(20); setTimeout(function () { if (isC) delCardio(s.id, true); else delSet(s.id, true); }, 180); }
+  else if (s.dx > 90 && !isC) { s.r.style.transform = 'translateX(0)'; copySet(s.id); }
+  else s.r.style.transform = 'translateX(0)';
+});
+document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-hold],[data-sw]')) e.preventDefault(); });
+document.addEventListener('pointercancel', function () { if (!sw) return; sw.r.style.transition = ''; sw.r.style.transform = 'translateX(0)'; sw = null; });
+function delSet(id, undoable) {
+  readLogInputs();
+  var s = S.sets.filter(function (x) { return x.id === id; })[0]; if (!s) { render(); return; }
+  if (S.log && S.log.editId === id) { var L0 = S.log; L0.editId = null; L0.w = L0.keepW != null ? L0.keepW : L0.w; L0.r = L0.keepR != null ? L0.keepR : L0.r; L0.unit = L0.keepU || L0.unit; }
+  var before = setsOf(s.exercise, s.equipment).filter(function (x) { return x.date === s.date; }).map(function (x) { return Object.assign({}, x); });
+  queue({ op: 'delete', id: id }); renumber(); render();
+  toast('已刪除第 ' + s.setNo + ' 組', false, undoable ? function () {
+    before.forEach(function (o) {
+      var cur = S.sets.filter(function (x) { return x.id === o.id; })[0];
+      if (!cur) queue({ op: 'upsert', set: o }); else if (cur.setNo !== o.setNo) queue({ op: 'upsert', set: Object.assign({}, cur, { setNo: o.setNo }) });
+    });
+    readLogInputs(); render(); toast('已復原');
+  } : null);
+}
+function copySet(id) {
+  var s = S.sets.filter(function (x) { return x.id === id; })[0]; if (!s) return;
+  readLogInputs();
+  var t = workDate(), no = setsOf(s.exercise, s.equipment).filter(function (x) { return x.date === t; }).length + 1;
+  var ns = { id: uid(), date: t, time: new Date().toISOString(), exercise: s.exercise, equipment: s.equipment, part: s.part, setNo: no, weight: s.weight, unit: s.unit, reps: s.reps };
+  queue({ op: 'upsert', set: ns }); vibrate(15);
+  S.justSaved = ns.id; render(); S.justSaved = null; toast('已複製成第 ' + no + ' 組');
+}
+
+/* ① 回到 App（從背景切回來）時：清掉卡住的狀態、重畫、重新同步 */
+function recover() {
+  pointerDown = false; dirty = false; endHold(); swipedAt = 0;
+  if (sw) { try { sw.r.style.transform = ''; } catch (e) {} sw = null; }
+  document.documentElement.classList.remove('fading');
+  if (S.syncing && Date.now() - S.syncStart > SYNC_TIMEOUT) { S.syncRun = (S.syncRun || 0) + 1; S.syncing = false; }
+  var y = window.scrollY; readLogInputs(); render(); window.scrollTo(0, y);
+  syncNow();
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') recover(); else endHold(); });
+window.addEventListener('pageshow', function (e) { if (e.persisted) recover(); });
+window.addEventListener('error', function (e) {
+  logErr('程式錯誤：' + (e && e.message || '') + (e && e.lineno ? '（第 ' + e.lineno + ' 行）' : ''));
+  try { pointerDown = false; endHold(); render(); toast('剛剛有點問題，已重新整理畫面'); } catch (x) {}
+});
+
+document.addEventListener('click', function (e) {
+  pointerDown = false;
+  var hb = e.target.closest('[data-hold]');
+  if (hb) { if (e.detail === 0) stepOnce(hb.dataset.hold, +hb.dataset.d); return; } /* 鍵盤操作才在這裡加減；手指按交給長按處理 */
+  var b = e.target.closest('[data-act]'); if (!b) return;
+  if (Date.now() - swipedAt < 400 && b.dataset.sw) return;
+  var a = b.dataset.act, v = b.dataset.v, P = S.pick;
+  if (a === 'go') {
+    if (v === 'equip') S.eqq = '';
+    if (v === 'history' && S.view !== 'history') S.histWeek = 0;
+    if (S.view === 'log' && v === 'today') readLogInputs();
+    if (S.view === 'clog') S.clog = null;
+    go(v);
+  } else if (a === 'newEx') { var tp = b.dataset.p; S.pick = { ex: null, cx: null, part: tp || null, eq: null, handle: '', tab: tp || '常用', q: '', adding: false }; go('pick'); }
+  else if (a === 'theme') { setTheme(!S.dark, b); }
+  else if (a === 'sheet') { openSheet(v); }
+  else if (a === 'closeSheet') { S.sheet = null; render(); }
+  else if (a === 'apiSave') {
+    var u = (document.getElementById('apiUrl').value || '').trim(), k = (document.getElementById('apiKey').value || '').trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)) { toast('網址要是 https://script.google.com/…/exec'); return; }
+    if (!k) { toast('請輸入密碼'); return; }
+    API = { url: u, key: k }; save('gl_api', API); HAS_SERVER = true; S.badKey = false;
+    S.syncRun = (S.syncRun || 0) + 1; S.syncing = false; S.syncState = 'ok'; S.sheet = null; render(); syncNow(); toast('已儲存，開始同步');
+  }
+  else if (a === 'syncTap') { S.syncRun = (S.syncRun || 0) + 1; S.syncing = false; S.syncState = 'ok'; syncNow(); S.sheet = null; render(); toast('開始同步'); }
+  else if (a === 'clearErr') { save('gl_errlog', []); render(); }
+  else if (a === 'muscle') { if (v) { S.histSel = v; render(); } }
+  else if (a === 'day') { openSheet('day:' + v); }
+  else if (a === 'tab') { P.tab = v; P.q = ''; P.adding = false; render(); }
+  else if (a === 'pickCardio') { P.cx = v; P.ex = null; render(); }
+  else if (a === 'startCardio') { clogInit(P.cx); go('clog'); }
+  else if (a === 'addCardio') {
+    var cn = document.getElementById('newCx').value.trim();
+    if (!cn) { toast('請輸入項目名稱'); return; }
+    if (cardioItems().indexOf(cn) < 0) queue({ op: 'custom', item: { type: '有氧', name: cn, part: '有氧' } });
+    P.cx = cn; P.ex = null; P.adding = false; render(); toast('已加入「' + cn + '」');
+  }
+  else if (a === 'openCardio') { var oc = S.cardio.filter(function (c) { return c.id === v; })[0]; if (!oc) { render(); return; } clogInit(oc.item, oc.id); go('clog'); }
+  else if (a === 'editCardio') { readCInputs(); if (S.clog.editId === v) clogInit(S.clog.item); else clogInit(S.clog.item, v); render(); }
+  else if (a === 'cancelCardio') { clogInit(S.clog.item); render(); }
+  else if (a === 'delCardioEdit') { if (S.clog && S.clog.editId) delCardio(S.clog.editId, true); }
+  else if (a === 'cdist') { readCInputs(); S.clog.auto = true; cSetDist(); }
+  else if (a === 'cdu') {
+    if (!S.clog || S.clog.du === v) return;
+    readCInputs(); S.clog.du = v;
+    var cseg = b.closest('.seg');
+    if (cseg) {
+      cseg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      var ckn = cseg.querySelector('.knob'); if (ckn) ckn.style.transform = 'translateX(' + (v === 'km' ? 0 : 100) + '%)';
+      var l1 = document.getElementById('lab_cs'), l2 = document.getElementById('lab_cd');
+      if (l1) l1.textContent = '速度（' + (v === 'km' ? 'km/h' : 'mph') + '）'; if (l2) l2.textContent = '距離（' + v + '）';
+      cUpdHints();
+    } else render();
+  }
+  else if (a === 'cfill') {
+    readCInputs(); var lc = cLastBefore(S.clog.item, workDate()); if (!lc) return;
+    var C0 = S.clog, sv0 = function (x) { return nz(x) ? String(x) : ''; };
+    C0.cm = sv0(lc.min); C0.ci = sv0(lc.incline); C0.cs = sv0(lc.speed); C0.cd = sv0(lc.dist); C0.du = cDu(lc); var ad = cAutoDist(); C0.auto = !nz(lc.dist) || (ad !== '' && Math.abs(parseFloat(ad) - lc.dist) < 0.06); if (C0.auto) C0.cd = ad;
+    vibrate(10); render();
+  }
+  else if (a === 'saveCardio') {
+    readCInputs(); var Cc = S.clog, num = function (x) { var f = parseFloat(x); return isNaN(f) || f < 0 ? null : f; };
+    var rec = { min: num(Cc.cm), incline: num(Cc.ci), speed: num(Cc.cs), dist: num(Cc.cd), du: Cc.du, kcal: num(Cc.ck), hr: num(Cc.ch) };
+    if ([rec.min, rec.incline, rec.speed, rec.dist, rec.kcal, rec.hr].every(function (x) { return x == null; })) { toast('至少填一個欄位'); return; }
+    var oc2 = Cc.editId ? S.cardio.filter(function (c) { return c.id === Cc.editId; })[0] : null;
+    var nc = Object.assign(oc2 ? Object.assign({}, oc2) : { id: uid(), date: workDate(), time: new Date().toISOString(), item: Cc.item }, rec);
+    queue({ op: 'cardio', c: nc });
+    var cpr = cIsPR(nc);
+    vibrate(cpr ? [30, 40, 60] : 35);
+    clogInit(Cc.item); S.justSaved = nc.id; render(); S.justSaved = null;
+    var crow = document.querySelector('[data-sw="' + nc.id + '"]');
+    if (crow) { try { crow.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} if (cpr) setTimeout(function () { confetti(crow); }, 120); }
+    toast(oc2 ? '已修改' : (cpr ? '新紀錄！' + Cc.item + (cDesc(nc) ? ' ' + cDesc(nc) : '') : Cc.item + ' 已記錄'), cpr && !oc2);
+  }
+  else if (a === 'pkind') { S.prog.kind = v; render('tab', 'progress'); }
+  else if (a === 'pcitem') { S.prog.citem = v; render(); }
+  else if (a === 'pcm') { S.prog.cm = v; render(); }
+  else if (a === 'pickEx') { P.cx = null; P.ex = v; P.part = b.dataset.p; if (P.eq && !S.sets.some(function (s) { return s.exercise === v && baseEq(s.equipment) === P.eq; })) { P.eq = null; P.handle = ''; } render(); }
+  else if (a === 'startAdd') { P.adding = true; render(); var i = document.getElementById('newEx'); if (i) i.focus(); }
+  else if (a === 'addEx') {
+    var n = document.getElementById('newEx').value.trim(), p = document.getElementById('newExPart').value;
+    if (!n) { toast('請輸入動作名稱'); return; }
+    if (!allExercises().some(function (x) { return x.name === n; })) queue({ op: 'custom', item: { type: '動作', name: n, part: p } });
+    P.ex = n; P.part = p; P.adding = false; P.q = ''; P.tab = p; render(); toast('已加入「' + n + '」');
+  }
+  else if (a === 'pickEq') {
+    P.eq = baseEq(v); P.handle = handleOf(v) || lastHandle(P.ex, P.eq);
+    if (b.dataset.back) go('pick'); else render();
+  }
+  else if (a === 'pickHandle') { P.handle = P.handle === v ? '' : v; render(); }
+  else if (a === 'addEq') {
+    var en = document.getElementById('newEq').value.trim();
+    if (!en) { toast('請輸入器材名稱'); return; }
+    if (!EQMAP[en] && customEquip().indexOf(en) < 0) queue({ op: 'custom', item: { type: '器材', name: en, part: '' } });
+    P.eq = en; P.handle = ''; go('pick'); toast('已加入「' + en + '」');
+  }
+  else if (a === 'startLog') { logInit(P.ex, fullEq(P.eq, P.handle), P.part); go('log'); }
+  else if (a === 'openLog') { var g = todayGroups()[Number(b.dataset.i)]; if (!g) { render(); return; } logInit(g[0].exercise, g[0].equipment, partOfSet(g[0])); go('log'); }
+  else if (a === 'changeEq') { readLogInputs(); var Lc = S.log; S.pick = { ex: Lc.ex, part: Lc.part, eq: baseEq(Lc.eq), handle: handleOf(Lc.eq), tab: Lc.part, q: '', adding: false }; go('pick'); }
+  else if (a === 'unit') {
+    if (!S.log || S.log.unit === v) return;
+    readLogInputs(); S.log.unit = v;
+    /* ② 只更新面板上會變的地方，不整頁重畫（避免切換時畫面被換掉而卡住） */
+    var seg = b.closest('.seg');
+    if (seg) {
+      seg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      var kn = seg.querySelector('.knob'); if (kn) kn.style.transform = 'translateX(' + (v === 'kg' ? 0 : 100) + '%)';
+      updateUnitBits();
+    } else render();
+  }
+  else if (a === 'addSet') {
+    readLogInputs(); var L = S.log, w = parseFloat(L.w), r = parseInt(L.r, 10);
+    if (isNaN(w) || w < 0) { toast('請輸入重量（徒手可以填 0）'); return; }
+    if (!r || r < 1) { toast('請輸入次數'); return; }
+    var t = workDate(), dayList = setsOf(L.ex, L.eq).filter(function (s) { return s.date === t; }), no = dayList.length + 1;
+    var pm = priorMax(L.ex, L.eq, t);
+    var ns = { id: uid(), date: t, time: new Date().toISOString(), exercise: L.ex, equipment: L.eq, part: L.part, setNo: no, weight: w, unit: L.unit, reps: r };
+    var pr = isPR(ns, dayList, pm);
+    queue({ op: 'upsert', set: ns });
+    vibrate(pr ? [30, 40, 60] : 35);
+    S.justSaved = ns.id; render(); S.justSaved = null;
+    var row = document.querySelector('[data-sw="' + ns.id + '"]');
+    if (row) { try { row.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} if (pr) setTimeout(function () { confetti(row); }, 120); }
+    toast(pr ? '新紀錄！第 ' + no + ' 組 ' + fmt(w) + ' ' + L.unit : '第 ' + no + ' 組已記錄', pr);
+  }
+  else if (a === 'editSet') {
+    readLogInputs(); var es = S.sets.filter(function (s) { return s.id === v; })[0]; if (!es) return;
+    if (S.log.editId === v) { S.log.editId = null; S.log.w = S.log.keepW; S.log.r = S.log.keepR; S.log.unit = S.log.keepU; render(); return; }
+    if (!S.log.editId) { S.log.keepW = S.log.w; S.log.keepR = S.log.r; S.log.keepU = S.log.unit; }
+    S.log.editId = v; S.log.w = String(es.weight); S.log.r = String(es.reps); S.log.unit = es.unit; render();
+  }
+  else if (a === 'cancelEdit') { var L0 = S.log; L0.editId = null; L0.w = L0.keepW; L0.r = L0.keepR; L0.unit = L0.keepU || L0.unit; render(); }
+  else if (a === 'saveEdit') {
+    readLogInputs(); var Le = S.log, we = parseFloat(Le.w), re = parseInt(Le.r, 10);
+    if (isNaN(we) || we < 0) { toast('請輸入重量（徒手可以填 0）'); return; }
+    if (!re || re < 1) { toast('請輸入次數'); return; }
+    var os = S.sets.filter(function (s) { return s.id === Le.editId; })[0];
+    if (os) { queue({ op: 'upsert', set: Object.assign({}, os, { weight: we, reps: re, unit: Le.unit }) }); vibrate(25); toast('第 ' + os.setNo + ' 組已修改'); }
+    Le.editId = null; Le.w = Le.keepW != null ? Le.keepW : Le.w; Le.r = Le.keepR != null ? Le.keepR : Le.r; Le.unit = Le.keepU || Le.unit; render();
+  }
+  else if (a === 'delEdit') { if (S.log && S.log.editId) delSet(S.log.editId, true); }
+  else if (a === 'setDate') { setDate(v); }
+  else if (a === 'cunit') { S.calc.unit = v; save('gl_calcunit', v); render(); }
+  else if (a === 'ckey') {
+    var C = S.calc;
+    if (v === '.' && C.input.indexOf('.') >= 0) return;
+    if (C.input.replace('.', '').length >= 6) return;
+    C.input = (C.input === '0' && v !== '.') ? v : (C.input === '' && v === '.' ? '0.' : C.input + v); render();
+  }
+  else if (a === 'cback') { S.calc.input = S.calc.input.slice(0, -1); render(); }
+  else if (a === 'cac') { S.calc.input = ''; render(); }
+  else if (a === 'csum') { S.calc.sum = !S.calc.sum; S.calc.input = ''; render(); }
+  else if (a === 'cadd') { var cv = parseFloat(S.calc.input); if (!cv) { toast('先輸入重量'); return; } S.calc.items.push({ v: cv, u: S.calc.unit }); S.calc.input = ''; render(); }
+  else if (a === 'cdel') { S.calc.items.splice(Number(v), 1); render(); }
+  else if (a === 'cclear') { S.calc.items = []; render(); }
+  else if (a === 'cquick') {
+    var q = QUICK[Number(v)];
+    if (S.calc.sum) { S.calc.items.push({ v: q.v, u: q.u }); toast('加入 ' + q.v + ' ' + q.u); }
+    else { S.calc.unit = q.u; S.calc.input = String(q.v); }
+    render();
+  }
+  else if (a === 'pmode') { S.prog.mode = v; render(); }
+  else if (a === 'ppart') { S.prog.part = v; S.prog.q = ''; render(); }
+  else if (a === 'sugSwap') { S.sugSkip = (S.sugSkip || 0) + 1; render(); }
+  else if (a === 'sugGo') { var sp = v.split('｜'); logInit(sp[0], sp[1], b.dataset.p); go('log'); }
+  else if (a === 'pcombo') { S.prog.key = v; render(); window.scrollTo(0, 0); }
+  else if (a === 'pmore') { S.prog.more = true; render(); }
+  else if (a === 'wk') { S.histWeek = Math.min(0, (S.histWeek || 0) + Number(v)); render(Number(v) < 0 ? 'back' : 'fwd'); }
+  else if (a === 'fillLast') {
+    readLogInputs(); var lf = lastFor(todaySetsOfLog().length + 1);
+    if (lf) { S.log.w = String(lf.weight); S.log.r = String(lf.reps); S.log.unit = lf.unit; vibrate(10); render(); }
+  }
+  else if (a === 'punit') { S.prog.unit = v; render(); }
+});
+function setDate(v) {
+  S.date = (v && v !== today()) ? (v > today() ? null : v) : null;
+  var from = S.view; S.view = 'today'; S.sheet = null; render(from === 'today' ? '' : 'tab', from); window.scrollTo(0, 0);
+  if (S.date) toast('切換到 ' + md(S.date) + '，補記會存到這天');
+}
+function renumber() {
+  var L = S.log; if (!L) return; var t = workDate();
+  setsOf(L.ex, L.eq).filter(function (s) { return s.date === t; }).sort(function (a, b) { return a.setNo - b.setNo; }).forEach(function (s, i) {
+    if (s.setNo !== i + 1) { var ns = Object.assign({}, s, { setNo: i + 1 }); queue({ op: 'upsert', set: ns }); }
+  });
+}
+function updateUnitBits() {
+  var L = S.log; if (!L) return; var w = document.getElementById('w'); if (w) L.w = w.value;
+  var lab = document.getElementById('lab_w'); if (lab) lab.textContent = '重量（' + L.unit + '）';
+  var hint = document.getElementById('h_w'); if (hint) hint.textContent = wHint();
+}
+function readLogInputs() { readCInputs(); if (!S.log) return; var w = document.getElementById('w'), r = document.getElementById('r'); if (w) S.log.w = w.value; if (r) S.log.r = r.value; }
+var composing = false;
+document.addEventListener('compositionstart', function () { composing = true; });
+document.addEventListener('compositionend', function (e) { composing = false; e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+document.addEventListener('input', function (e) {
+  if (composing || e.isComposing) return;
+  if (e.target.id === 'q') { S.pick.q = e.target.value.trim(); render(); }
+  else if (e.target.id === 'pq') { S.prog.q = e.target.value; render(); }
+  else if (e.target.id === 'eqq') { S.eqq = e.target.value.trim(); render(); }
+  else if (e.target.id === 'w') { updateUnitBits(); }
+  else if (S.clog && (e.target.id === 'cm' || e.target.id === 'cs')) { readCInputs(); cSetDist(); cUpdHints(); }
+  else if (S.clog && e.target.id === 'cd') { S.clog.cd = e.target.value; if (S.clog.auto) { S.clog.auto = false; var hd = document.getElementById('h_cd'); if (hd) hd.innerHTML = cHint('cd'); } }
+});
+document.addEventListener('change', function (e) {
+  if (e.target.id === 'dpick' && e.target.value) setDate(e.target.value);
+});
+
+setMeta();
+render('tab');
+if (!IS_GAS && !HAS_SERVER) { S.sheet = 'err'; S.sheetAnim = true; render(); }
+syncNow();
+if (!IS_GAS && 'serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+</script>
+</body>
+</html>

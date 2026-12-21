@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'tw.gymlog'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'tw.gymlog.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            storeFile file('gymlog.keystore')
+            storePassword System.getenv('KS_PASS') ?: 'gymlog-pass'
+            keyAlias 'gymlog'
+            keyPassword System.getenv('KS_PASS') ?: 'gymlog-pass'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
